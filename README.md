@@ -37,8 +37,8 @@ is checked before the giving is updated. Every step and every bank reply is logg
 | `src/pages/give/cancel.astro` | `cancel.php` | Checks the signature, records CANCEL |
 | `src/pages/give/demo-bank.astro` | – | Practice bank page, only when `GIVING_DEMO=true` |
 
-Database tables (`src/lib/giving/schema.sql`, created on first use): `giving` (one row per giving)
-and `giving_log` (log of every step and every bank reply). Amounts, currencies and purposes are
+Database tables (`src/lib/giving/schema.sql`, created on first use): `giving_md_city` (one row per giving)
+and `giving_md_city_log` (log of every step and every bank reply). Amounts, currencies and purposes are
 in `src/lib/giving/settings.ts`.
 
 **Try it locally:** put `GIVING_DEMO=true` in `.env`, run `npm run dev` and open `/give`. With no

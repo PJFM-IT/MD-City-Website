@@ -115,8 +115,8 @@ export async function createGiving(giving: NewGiving): Promise<Giving> {
   // The id is taken first so the order number can be built from it in the same statement
   // (the original inserted, then updated the row with its order number).
   const { rows } = await db.query<Giving & Row>(
-    `WITH next AS (SELECT nextval(pg_get_serial_sequence('giving', 'id')) AS id)
-     INSERT INTO giving (id, order_number, title, first_name, last_name, email, phone, country, address, purpose, currency, amount)
+    `WITH next AS (SELECT nextval(pg_get_serial_sequence('giving_md_city', 'id')) AS id)
+     INSERT INTO giving_md_city (id, order_number, title, first_name, last_name, email, phone, country, address, purpose, currency, amount)
      SELECT next.id, 'MDC-' || (1500 + next.id) || $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11 FROM next
      RETURNING *`,
     [
@@ -140,14 +140,14 @@ export async function createGiving(giving: NewGiving): Promise<Giving> {
 
 export async function findGiving(orderNumber: string): Promise<Giving | null> {
   const db = await database();
-  const { rows } = await db.query<Giving & Row>("SELECT * FROM giving WHERE order_number = $1", [orderNumber]);
+  const { rows } = await db.query<Giving & Row>("SELECT * FROM giving_md_city WHERE order_number = $1", [orderNumber]);
   return rows[0] ?? null;
 }
 
 /** Note the transaction id about to be sent to the bank. */
 export async function markSentToBank(orderNumber: string, transactionUuid: string): Promise<void> {
   const db = await database();
-  await db.query("UPDATE giving SET transaction_uuid = $2 WHERE order_number = $1", [orderNumber, transactionUuid]);
+  await db.query("UPDATE giving_md_city SET transaction_uuid = $2 WHERE order_number = $1", [orderNumber, transactionUuid]);
   await logEvent(orderNumber, "sent_to_bank", { detail: { transaction_uuid: transactionUuid } });
 }
 
@@ -169,7 +169,7 @@ export async function recordBankAnswer(
 ): Promise<boolean> {
   const db = await database();
   const { rowCount } = await db.query(
-    `UPDATE giving
+    `UPDATE giving_md_city
         SET payment_status = $2, reason_code = $3, payment_message = $4, bank_transaction_id = $5,
             card_no = $6, card_type = $7, paid_amount = $8, answered_at = now()
       WHERE order_number = $1 AND payment_status = 'PENDING'`,
@@ -194,7 +194,7 @@ export async function logEvent(
 ): Promise<void> {
   const db = await database();
   await db.query(
-    "INSERT INTO giving_log (order_number, kind, decision, reason_code, signature_valid, detail) VALUES ($1, $2, $3, $4, $5, $6)",
+    "INSERT INTO giving_md_city_log (order_number, kind, decision, reason_code, signature_valid, detail) VALUES ($1, $2, $3, $4, $5, $6)",
     [
       orderNumber || null,
       kind,
