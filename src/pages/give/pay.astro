@@ -1,0 +1,75 @@
+---
+// Step 3: sign the payment and send the browser on to the bank (pay/index.php and
+// pay_usd/index.php in the original app). Every signed value comes from the database, not
+// from the browser, so the amount cannot be changed before it is signed.
+import { randomUUID } from "node:crypto";
+import GivingLayout from "../../layouts/GivingLayout.astro";
+import { findGiving, markSentToBank } from "../../lib/giving/db";
+import { bankProfile, bankUrl, linkSecret, siteOrigin } from "../../lib/giving/env";
+import { bankAmount, isCurrency } from "../../lib/giving/settings";
+import { SIGNED_FIELD_NAMES, formFields, orderTokenIsValid, sign, signedDateTime, type Fields } from "../../lib/giving/signing";
+
+export const prerender = false;
+
+if (Astro.request.method !== "POST") return Astro.redirect("/give");
+
+const form = await formFields(Astro.request);
+const order = form.order ?? "";
+const token = form.t ?? "";
+if (!order || !orderTokenIsValid(order, token, linkSecret())) return Astro.redirect("/give");
+
+const summary = `/give/summary?order=${encodeURIComponent(order)}&t=${token}`;
+if (form.agree !== "yes") return Astro.redirect(summary, 303);
+
+const giving = await findGiving(order);
+if (!giving || giving.payment_status !== "PENDING" || !isCurrency(giving.currency)) return Astro.redirect(summary, 303);
+
+const profile = bankProfile(giving.currency);
+const origin = siteOrigin(Astro.url);
+// A new id each time, so going back from the bank and paying again is not refused as a repeat.
+const transactionUuid = randomUUID().replace(/-/g, "");
+
+const params: Fields = {
+  access_key: profile.accessKey,
+  profile_id: profile.profileId,
+  transaction_uuid: transactionUuid,
+  signed_field_names: SIGNED_FIELD_NAMES,
+  unsigned_field_names: "",
+  signed_date_time: signedDateTime(),
+  locale: "en",
+  transaction_type: "sale",
+  reference_number: giving.order_number,
+  amount: bankAmount(giving.amount),
+  currency: giving.currency,
+  auth_trans_ref_no: giving.order_number,
+  bill_to_phone: giving.phone.replace(/\D/g, "").slice(0, 15),
+  bill_to_forename: giving.first_name,
+  bill_to_surname: giving.last_name,
+  bill_to_email: giving.email,
+  override_custom_receipt_page: `${origin}/give/return`,
+  override_custom_cancel_page: `${origin}/give/cancel`,
+};
+params.signature = sign(params, profile.secretKey);
+
+await markSentToBank(giving.order_number, transactionUuid);
+
+// The details must not be cached or kept in the back/forward cache.
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+
+<GivingLayout title="Going to the bank" noindex>
+  <form id="bank-form" method="post" action={bankUrl(Astro.url)}>
+    {Object.entries(params).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+
+    <div class="giving-redirect">
+      <div class="giving-spinner" aria-hidden="true"></div>
+      <h1>Taking you to the bank</h1>
+      <p class="giving-intro">Please wait while we open Commercial Bank's secure payment page.</p>
+      <noscript><button class="btn btn--solid" type="submit">Continue to the bank</button></noscript>
+    </div>
+  </form>
+</GivingLayout>
+
+<script>
+  document.querySelector<HTMLFormElement>("#bank-form")?.submit();
+</script>

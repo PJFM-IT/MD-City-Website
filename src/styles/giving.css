@@ -1,0 +1,432 @@
+/* Giving pages (src/pages/give/). Built on the site's colours, fonts and .btn from global.css. */
+
+.giving {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-charcoal);
+}
+
+.giving-demo-bar {
+  padding: 0.45rem 1rem;
+  background: var(--color-gold-fill);
+  color: var(--color-on-gold);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.giving-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: var(--container);
+  margin-inline: auto;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.giving-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.giving-brand img {
+  width: auto;
+  height: 2.5rem;
+}
+
+.giving-brand > span {
+  display: grid;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--color-line);
+  line-height: 1.25;
+}
+
+.giving-brand__name {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.giving-brand__tag {
+  color: var(--color-gold);
+  font-size: 0.48rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.giving-header__back {
+  color: var(--color-gold);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.giving-header__back:hover {
+  text-decoration: underline;
+}
+
+.giving-main {
+  flex: 1;
+  width: min(44rem, calc(100% - 2.5rem));
+  margin-inline: auto;
+  padding-block: clamp(2rem, 6vw, 4rem);
+}
+
+.giving-main h1 {
+  font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+}
+
+.giving-intro {
+  margin-top: 1rem;
+  color: var(--color-muted);
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+
+.giving-card {
+  margin-top: 2rem;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.giving-card + .giving-card {
+  margin-top: 1.25rem;
+}
+
+.giving-card h2 {
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+}
+
+/* Form */
+
+.giving-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.giving-form legend,
+.giving-label {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: var(--color-stone-soft);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.giving-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+}
+
+.giving-grid .is-wide {
+  grid-column: 1 / -1;
+}
+
+.giving-form input[type="text"],
+.giving-form input[type="email"],
+.giving-form input[type="tel"],
+.giving-form input[inputmode="decimal"],
+.giving-form select,
+.giving-form textarea {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--color-charcoal-mid);
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--color-white);
+  font: inherit;
+  font-weight: 400;
+}
+
+.giving-form textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.giving-form :is(input, select, textarea):focus-visible {
+  border-color: var(--color-gold);
+  outline: 2px solid rgba(201, 164, 92, 0.35);
+  outline-offset: 1px;
+}
+
+.giving-form [aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.giving-error {
+  margin-top: 0.35rem;
+  color: var(--color-error);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.giving-alert {
+  margin-top: 1.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-error);
+  border-radius: 0.6rem;
+  color: var(--color-error);
+  font-weight: 400;
+}
+
+/* Pill choices: currency and amount */
+
+.giving-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.giving-pill {
+  position: relative;
+}
+
+.giving-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.giving-pill span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6.5rem;
+  min-height: 2.9rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--color-gold-dim);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
+}
+
+.giving-pill input:checked + span {
+  border-color: var(--color-gold-fill);
+  background: var(--color-gold-fill);
+  color: var(--color-on-gold);
+}
+
+.giving-pill input:focus-visible + span {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+.giving-custom {
+  display: none;
+  margin-top: 0.9rem;
+  max-width: 16rem;
+}
+
+.giving-custom.is-shown {
+  display: block;
+}
+
+.giving-hint {
+  margin-top: 0.35rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.giving-step + .giving-step {
+  margin-top: 1.75rem;
+}
+
+.giving-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.giving-actions .btn {
+  min-height: 3.1rem;
+  padding-inline: 2rem;
+  font-size: 0.74rem;
+}
+
+.giving-actions .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Summary and receipt */
+
+.giving-summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.6rem 1.5rem;
+  margin: 0;
+}
+
+.giving-summary dt {
+  color: var(--color-stone);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.giving-summary dd {
+  margin: 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.giving-summary .is-total {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.giving-terms {
+  color: var(--color-stone-soft);
+  font-size: 0.9rem;
+}
+
+.giving-terms p + p {
+  margin-top: 0.6rem;
+}
+
+.giving-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  font-weight: 400;
+}
+
+.giving-agree input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.3rem;
+  accent-color: var(--color-gold-fill);
+}
+
+.giving-status {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.giving-status--ok {
+  background: #e2efd9;
+  color: #2f5a1e;
+}
+
+.giving-status--wait {
+  background: var(--color-charcoal-soft);
+  color: var(--color-gold-bright);
+}
+
+.giving-status--no {
+  background: #f6dedb;
+  color: var(--color-error);
+}
+
+/* Auto-submit page while the browser is sent on to the bank */
+
+.giving-redirect {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding-block: 3rem;
+  text-align: center;
+}
+
+.giving-spinner {
+  width: 3rem;
+  height: 3rem;
+  border: 3px solid var(--color-charcoal-mid);
+  border-top-color: var(--color-gold-fill);
+  border-radius: 50%;
+  animation: giving-spin 0.9s linear infinite;
+}
+
+@keyframes giving-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.giving-footer {
+  width: var(--container);
+  margin-inline: auto;
+  padding-block: 1.5rem 2rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.giving-footer p + p {
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 560px) {
+  .giving-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .giving-brand > span,
+  .giving-header__back {
+    font-size: 0.6rem;
+  }
+
+  .giving-brand__name {
+    font-size: 0.74rem;
+  }
+
+  .giving-summary {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .giving-summary dd {
+    margin-bottom: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giving-spinner {
+    animation-duration: 3s;
+  }
+}
+
+/* "Need help?" box on the bank's reply pages */
+.giving-contact {
+  margin-top: 2.5rem;
+}
+
+.giving-contact p {
+  margin-bottom: 1rem;
+}
+
+.giving-contact a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

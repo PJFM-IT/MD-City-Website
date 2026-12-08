@@ -1,0 +1,25 @@
+---
+// "Need help?" box on the bank's reply pages: email, Faithline hotline and the main website.
+import { FAITHLINE_PHONE, MAIN_SITE_URL, SUPPORT_EMAIL } from "../../lib/giving/settings";
+
+interface Props {
+  reference?: string;
+}
+const { reference } = Astro.props;
+const tel = `tel:${FAITHLINE_PHONE.replace(/[^\d+]/g, "")}`;
+---
+
+<section class="giving-card giving-contact">
+  <h2>Need help?</h2>
+  <p>
+    If something went wrong or you need more details, please contact us{reference && <> and mention your reference <strong>{reference}</strong></>}.
+  </p>
+  <dl class="giving-summary">
+    <dt>Email</dt>
+    <dd><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></dd>
+    <dt>Faithline Hotline (SL)</dt>
+    <dd><a href={tel}>{FAITHLINE_PHONE}</a></dd>
+    <dt>More</dt>
+    <dd><a href={MAIN_SITE_URL}>{MAIN_SITE_URL.replace(/^https:\/\//, "").replace(/\/$/, "")}</a></dd>
+  </dl>
+</section>

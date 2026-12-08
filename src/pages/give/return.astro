@@ -1,0 +1,97 @@
+---
+// The bank's receipt page (return.php in the original app): the bank sends the giver here with
+// its decision. The reply is trusted only if its signature checks out, then it is saved.
+import GivingLayout from "../../layouts/GivingLayout.astro";
+import GivingContact from "../../components/giving/GivingContact.astro";
+import { handleBankReply } from "../../lib/giving/bank-reply";
+import { givingDate, money } from "../../lib/giving/settings";
+
+export const prerender = false;
+
+if (Astro.request.method !== "POST") return Astro.redirect("/give");
+
+const { verified, giving } = await handleBankReply(Astro.request, "bank_reply");
+const status = giving?.payment_status ?? "UNKNOWN";
+const when = giving?.answered_at ? givingDate(giving.answered_at) : null;
+
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+
+<GivingLayout title="Your giving" noindex>
+  {
+    !verified || !giving ? (
+      <>
+        <span class="giving-status giving-status--no">Not confirmed</span>
+        <h1>We could not confirm this payment</h1>
+        <p class="giving-intro">
+          The reply from the bank could not be checked, so nothing has been recorded. If money was taken from your
+          card, please contact us with the time of your payment and we will look into it.
+        </p>
+        <div class="giving-actions"><a class="btn btn--solid" href="/give">Back to giving</a></div>
+      </>
+    ) : status === "ACCEPT" ? (
+      <>
+        <span class="giving-status giving-status--ok">Payment received</span>
+        <h1>Thank you, {giving.first_name}</h1>
+        <p class="giving-intro">
+          Transaction successful. (Reference Number: <strong>{giving.order_number}</strong>)<br />
+          Your giving has been received. Please keep this page as your receipt.
+        </p>
+        <section class="giving-card">
+          <h2>Receipt</h2>
+          <dl class="giving-summary">
+            <dt>Reference</dt>
+            <dd>{giving.order_number}</dd>
+            <dt>Name</dt>
+            <dd>{[giving.title, giving.first_name, giving.last_name].filter(Boolean).join(" ")}</dd>
+            <dt>Towards</dt>
+            <dd>{giving.purpose}</dd>
+            {giving.card_type && (<><dt>Card</dt><dd>{giving.card_type} {giving.card_no}</dd></>)}
+            {giving.bank_transaction_id && (<><dt>Bank transaction</dt><dd>{giving.bank_transaction_id}</dd></>)}
+            {when && (<><dt>Date</dt><dd>{when}</dd></>)}
+            <dt>Amount</dt>
+            <dd class="is-total">{money(giving.currency, giving.paid_amount ?? giving.amount)}</dd>
+          </dl>
+        </section>
+        <div class="giving-actions">
+          <button class="btn" type="button" onclick="window.print()">Print receipt</button>
+          <a class="btn btn--solid" href="/">Back to the website</a>
+        </div>
+      </>
+    ) : status === "REVIEW" || status === "MISMATCH" ? (
+      <>
+        <span class="giving-status giving-status--wait">Being checked</span>
+        <h1>Your payment is being checked</h1>
+        <p class="giving-intro">
+          The bank has received your payment and it needs a quick check before it is complete. We will contact you
+          at {giving.email} if anything more is needed. Your reference is <strong>{giving.order_number}</strong>.
+        </p>
+        <div class="giving-actions"><a class="btn btn--solid" href="/">Back to the website</a></div>
+      </>
+    ) : status === "CANCEL" ? (
+      <>
+        <span class="giving-status giving-status--no">Cancelled</span>
+        <h1>Your payment was cancelled</h1>
+        <p class="giving-intro">
+          No money has been taken. (Reference Number: <strong>{giving.order_number}</strong>)
+        </p>
+        <div class="giving-actions"><a class="btn btn--solid" href="/give">Try again</a></div>
+      </>
+    ) : (
+      <>
+        <span class="giving-status giving-status--no">Not completed</span>
+        <h1>Your payment did not go through</h1>
+        <p class="giving-intro">
+          {status === "ERROR"
+            ? "Transaction unsuccessful, please try again."
+            : "Transaction rejected, please contact your bank."}{" "}
+          (Reference Number: <strong>{giving.order_number}</strong>)
+        </p>
+        <p>No money has been taken.</p>
+        {giving.payment_message && <p class="giving-hint">Bank's reply: {giving.payment_message}</p>}
+        <div class="giving-actions"><a class="btn btn--solid" href="/give">Try again</a></div>
+      </>
+    )
+  }
+  <GivingContact reference={giving?.order_number} />
+</GivingLayout>

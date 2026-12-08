@@ -5,7 +5,7 @@ import type { SceneName } from "../scenes/types";
 export const VISION_FILM_URL = "";
 
 /** Where every "Giving" button goes. */
-export const GIVING_URL = "https://prophetjerome.com";
+export const GIVING_URL = "/give";
 
 /** Intro video that plays full screen when the site opens (file lives in /public/videos). Empty = no intro. */
 export const INTRO_VIDEO_URL = "/videos/intro.mp4";

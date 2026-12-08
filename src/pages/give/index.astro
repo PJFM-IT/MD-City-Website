@@ -1,0 +1,217 @@
+---
+// Step 1: the giving form (index.php in the original app). It posts to itself; when the
+// details are valid the giving is saved as PENDING and the giver goes on to the summary.
+import GivingLayout from "../../layouts/GivingLayout.astro";
+import { createGiving } from "../../lib/giving/db";
+import { linkSecret, minimum } from "../../lib/giving/env";
+import {
+  COUNTRIES,
+  CURRENCIES,
+  CURRENCY_LABELS,
+  PRESETS,
+  PURPOSES,
+  TITLES,
+  isCurrency,
+  money,
+} from "../../lib/giving/settings";
+import { formFields, orderToken, type Fields } from "../../lib/giving/signing";
+import { validateGiving, type FormErrors } from "../../lib/giving/validate";
+
+export const prerender = false;
+
+let values: Fields = { currency: CURRENCIES[0], amount_choice: "1", purpose: PURPOSES[0], country: "Sri Lanka" };
+let errors: FormErrors = {};
+let failed = false;
+
+if (Astro.request.method === "POST") {
+  values = await formFields(Astro.request);
+  const result = validateGiving(values);
+  errors = result.errors;
+
+  if (result.giving) {
+    try {
+      const giving = await createGiving(result.giving);
+      const token = orderToken(giving.order_number, linkSecret());
+      return Astro.redirect(`/give/summary?order=${encodeURIComponent(giving.order_number)}&t=${token}`, 303);
+    } catch (error) {
+      console.error("[giving] could not save giving", error);
+      failed = true;
+    }
+  }
+}
+
+const currency = isCurrency(values.currency) ? values.currency : CURRENCIES[0];
+const short = (c: (typeof CURRENCIES)[number], amount: number) => money(c, amount).replace(".00", "");
+// Button labels for every currency, so the script can swap them when the currency changes.
+const presetLabels = (i: number) => JSON.stringify(Object.fromEntries(CURRENCIES.map((c) => [c, short(c, PRESETS[c][i])])));
+const minimumLabels = JSON.stringify(Object.fromEntries(CURRENCIES.map((c) => [c, money(c, minimum(c))])));
+const invalid = (name: string) => (errors[name] ? "true" : undefined);
+---
+
+<GivingLayout title="Giving">
+  <p class="eyebrow">Partner with the vision</p>
+  <h1>Give to Miracle Dome City</h1>
+  <p class="giving-intro">
+    Your giving helps build a city of purpose in Katunayake, Sri Lanka. Thank you for sowing into the vision.
+  </p>
+
+  {failed && <p class="giving-alert" role="alert">Something went wrong on our side. Please try again in a moment.</p>}
+  {Object.keys(errors).length > 0 && (
+    <p class="giving-alert" role="alert">{errors.currency ?? "Please check the highlighted details below."}</p>
+  )}
+
+  <form class="giving-form" method="post" action="/give" novalidate data-giving-form>
+    <section class="giving-card">
+      <h2>Your giving</h2>
+
+      {
+        CURRENCIES.length > 1 ? (
+          <fieldset class="giving-step">
+            <legend>Currency</legend>
+            <div class="giving-pills">
+              {CURRENCIES.map((c) => (
+                <label class="giving-pill">
+                  <input type="radio" name="currency" value={c} checked={currency === c} data-currency />
+                  <span>{CURRENCY_LABELS[c] ?? c}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : (
+          <input type="hidden" name="currency" value={currency} />
+        )
+      }
+
+      <fieldset class="giving-step">
+        <legend>Amount</legend>
+        <div class="giving-pills">
+          {PRESETS[currency].map((amount, i) => (
+            <label class="giving-pill">
+              <input
+                type="radio"
+                name="amount_choice"
+                value={String(i)}
+                checked={values.amount_choice === String(i)}
+                data-amount-choice
+              />
+              <span data-labels={presetLabels(i)}>{short(currency, amount)}</span>
+            </label>
+          ))}
+          <label class="giving-pill">
+            <input type="radio" name="amount_choice" value="custom" checked={values.amount_choice === "custom"} data-amount-choice />
+            <span>Other amount</span>
+          </label>
+        </div>
+
+        <div class:list={["giving-custom", { "is-shown": values.amount_choice === "custom" }]} data-custom>
+          <label class="giving-label" for="custom_amount">Your amount (<span data-currency-label>{currency}</span>)</label>
+          <input
+            id="custom_amount"
+            name="custom_amount"
+            inputmode="decimal"
+            autocomplete="off"
+            value={values.custom_amount ?? ""}
+            aria-invalid={invalid("amount")}
+            aria-describedby="amount-hint"
+          />
+          <p class="giving-hint" id="amount-hint">
+            Minimum <span data-labels={minimumLabels}>{money(currency, minimum(currency))}</span>
+          </p>
+        </div>
+        {errors.amount && <p class="giving-error">{errors.amount}</p>}
+      </fieldset>
+
+      <div class="giving-step">
+        <label class="giving-label" for="purpose">Towards</label>
+        <select id="purpose" name="purpose" aria-invalid={invalid("purpose")}>
+          {PURPOSES.map((p) => <option value={p} selected={values.purpose === p}>{p}</option>)}
+        </select>
+        {errors.purpose && <p class="giving-error">{errors.purpose}</p>}
+      </div>
+    </section>
+
+    <section class="giving-card">
+      <h2>Your details</h2>
+      <div class="giving-grid">
+        <div class="is-wide" style="max-width: 10rem">
+          <label class="giving-label" for="title">Title</label>
+          <select id="title" name="title" aria-invalid={invalid("title")}>
+            <option value="">–</option>
+            {TITLES.map((t) => <option value={t} selected={values.title === t}>{t}</option>)}
+          </select>
+        </div>
+
+        <div>
+          <label class="giving-label" for="first_name">First name</label>
+          <input id="first_name" name="first_name" type="text" autocomplete="given-name" required maxlength="60" value={values.first_name ?? ""} aria-invalid={invalid("first_name")} />
+          {errors.first_name && <p class="giving-error">{errors.first_name}</p>}
+        </div>
+
+        <div>
+          <label class="giving-label" for="last_name">Last name</label>
+          <input id="last_name" name="last_name" type="text" autocomplete="family-name" required maxlength="60" value={values.last_name ?? ""} aria-invalid={invalid("last_name")} />
+          {errors.last_name && <p class="giving-error">{errors.last_name}</p>}
+        </div>
+
+        <div>
+          <label class="giving-label" for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="120" value={values.email ?? ""} aria-invalid={invalid("email")} />
+          {errors.email && <p class="giving-error">{errors.email}</p>}
+        </div>
+
+        <div>
+          <label class="giving-label" for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="20" placeholder="+94 77 123 4567" value={values.phone ?? ""} aria-invalid={invalid("phone")} />
+          {errors.phone && <p class="giving-error">{errors.phone}</p>}
+        </div>
+
+        <div class="is-wide">
+          <label class="giving-label" for="country">Country</label>
+          <select id="country" name="country" autocomplete="country-name" aria-invalid={invalid("country")}>
+            {COUNTRIES.map((c) => <option value={c} selected={values.country === c}>{c}</option>)}
+          </select>
+          {errors.country && <p class="giving-error">{errors.country}</p>}
+        </div>
+
+        <div class="is-wide">
+          <label class="giving-label" for="address">Address (optional)</label>
+          <textarea id="address" name="address" autocomplete="street-address" maxlength="300" rows="2">{values.address ?? ""}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <div class="giving-actions">
+      <button class="btn btn--solid" type="submit">Continue</button>
+    </div>
+  </form>
+</GivingLayout>
+
+<script>
+  // Swap the amount buttons when the currency changes (only shown when there is more than one),
+  // and show the box for another amount.
+  const form = document.querySelector<HTMLFormElement>("[data-giving-form]");
+  if (form) {
+    const custom = form.querySelector<HTMLElement>("[data-custom]");
+    const customInput = form.querySelector<HTMLInputElement>("#custom_amount");
+
+    const update = () => {
+      const currency = form.querySelector<HTMLInputElement>("[name=currency]:checked, input[type=hidden][name=currency]")?.value;
+      if (currency) {
+        form.querySelectorAll<HTMLElement>("[data-labels]").forEach((el) => {
+          el.textContent = JSON.parse(el.dataset.labels ?? "{}")[currency] ?? el.textContent;
+        });
+        form.querySelectorAll("[data-currency-label]").forEach((el) => (el.textContent = currency));
+      }
+
+      const isCustom = form.querySelector<HTMLInputElement>("[data-amount-choice]:checked")?.value === "custom";
+      custom?.classList.toggle("is-shown", isCustom);
+      return isCustom;
+    };
+
+    form.addEventListener("change", (event) => {
+      const isCustom = update();
+      if (isCustom && (event.target as HTMLElement).matches("[data-amount-choice]")) customInput?.focus();
+    });
+    update();
+  }
+</script>

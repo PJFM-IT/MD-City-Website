@@ -1,0 +1,107 @@
+---
+// PRACTICE ONLY. Stands in for the bank's payment page when GIVING_DEMO=true, and does not exist
+// otherwise. It checks our signature the way the bank does, then sends back a signed reply in
+// the bank's format to /give/return or /give/cancel, so the whole flow can be tried end to end.
+import { randomInt } from "node:crypto";
+import GivingLayout from "../../layouts/GivingLayout.astro";
+import { DEMO, bankProfile } from "../../lib/giving/env";
+import { isCurrency, money } from "../../lib/giving/settings";
+import { formFields, sign, signatureIsValid, signedDateTime, type Fields } from "../../lib/giving/signing";
+
+export const prerender = false;
+
+if (!DEMO) return new Response(null, { status: 404 });
+if (Astro.request.method !== "POST") return Astro.redirect("/give");
+
+const { demo_action: action, ...request } = await formFields(Astro.request);
+const currency = request.currency;
+const valid = isCurrency(currency) && signatureIsValid(request, bankProfile(currency).secretKey);
+
+let reply: { to: string; fields: Fields } | null = null;
+
+if (valid && action && isCurrency(currency)) {
+  const outcomes: Record<string, { decision: string; reason_code: string; message: string }> = {
+    approve: { decision: "ACCEPT", reason_code: "100", message: "Request was processed successfully." },
+    decline: { decision: "DECLINE", reason_code: "203", message: "General decline of the card." },
+    cancel: { decision: "CANCEL", reason_code: "200", message: "The consumer cancelled the transaction." },
+  };
+  const outcome = outcomes[action] ?? outcomes.decline;
+
+  const fields: Fields = {
+    ...outcome,
+    transaction_id: String(Date.now()) + String(randomInt(100000, 999999)),
+    req_reference_number: request.reference_number,
+    req_transaction_uuid: request.transaction_uuid,
+    req_amount: request.amount,
+    req_currency: request.currency,
+    req_bill_to_forename: request.bill_to_forename,
+    req_bill_to_surname: request.bill_to_surname,
+    req_bill_to_email: request.bill_to_email,
+    req_card_number: action === "cancel" ? "" : "xxxxxxxxxxxx1111",
+    card_type_name: action === "cancel" ? "" : "Visa",
+    signed_date_time: signedDateTime(),
+  };
+  if (action === "approve") fields.auth_amount = request.amount;
+  fields.signed_field_names = [...Object.keys(fields), "signed_field_names"].join(",");
+  fields.signature = sign(fields, bankProfile(currency).secretKey);
+
+  reply = {
+    to: action === "cancel" ? request.override_custom_cancel_page : request.override_custom_receipt_page,
+    fields,
+  };
+}
+---
+
+<GivingLayout title="Practice bank" noindex>
+  {
+    reply ? (
+      <form id="bank-reply" method="post" action={reply.to}>
+        {Object.entries(reply.fields).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+        <div class="giving-redirect">
+          <div class="giving-spinner" aria-hidden="true"></div>
+          <h1>Returning to Miracle Dome City</h1>
+          <noscript><button class="btn btn--solid" type="submit">Continue</button></noscript>
+        </div>
+      </form>
+    ) : !valid ? (
+      <>
+        <span class="giving-status giving-status--no">Refused</span>
+        <h1>Signature did not match</h1>
+        <p class="giving-intro">The real bank would refuse this request too.</p>
+      </>
+    ) : (
+      <form method="post" action="/give/demo-bank">
+        {Object.entries(request).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+        <span class="giving-status giving-status--wait">Practice bank — no real money</span>
+        <h1>Card payment</h1>
+        <p class="giving-intro">
+          On the live site this is Commercial Bank's secure page, where the giver enters their card. Here you choose
+          what the bank answers.
+        </p>
+        <section class="giving-card">
+          <dl class="giving-summary">
+            <dt>Merchant</dt>
+            <dd>Miracle Dome City</dd>
+            <dt>Reference</dt>
+            <dd>{request.reference_number}</dd>
+            <dt>Card</dt>
+            <dd>Visa •••• 1111 (practice card)</dd>
+            <dt>Signature</dt>
+            <dd>Checked ✓</dd>
+            <dt>Amount</dt>
+            <dd class="is-total">{money(currency, request.amount)}</dd>
+          </dl>
+          <div class="giving-actions">
+            <button class="btn btn--solid" type="submit" name="demo_action" value="approve">Approve payment</button>
+            <button class="btn" type="submit" name="demo_action" value="decline">Decline</button>
+            <button class="btn" type="submit" name="demo_action" value="cancel">Cancel</button>
+          </div>
+        </section>
+      </form>
+    )
+  }
+</GivingLayout>
+
+<script>
+  document.querySelector<HTMLFormElement>("#bank-reply")?.submit();
+</script>

@@ -1,0 +1,24 @@
+---
+// The bank's cancel page (cancel.php in the original app): the giver pressed Cancel on the
+// bank's page. Saved as CANCEL only if the bank's signature checks out.
+import GivingLayout from "../../layouts/GivingLayout.astro";
+import GivingContact from "../../components/giving/GivingContact.astro";
+import { handleBankReply } from "../../lib/giving/bank-reply";
+
+export const prerender = false;
+
+if (Astro.request.method === "POST") await handleBankReply(Astro.request, "bank_cancel");
+
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+
+<GivingLayout title="Payment cancelled" noindex>
+  <span class="giving-status giving-status--no">Cancelled</span>
+  <h1>Your payment was cancelled</h1>
+  <p class="giving-intro">No money has been taken. You can start again whenever you are ready.</p>
+  <div class="giving-actions">
+    <a class="btn btn--solid" href="/give">Try again</a>
+    <a class="btn" href="/">Back to the website</a>
+  </div>
+  <GivingContact />
+</GivingLayout>

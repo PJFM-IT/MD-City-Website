@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 .vercel
 .env*
+
+# local practice database (giving)
+.data/

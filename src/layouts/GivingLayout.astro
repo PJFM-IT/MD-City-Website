@@ -1,0 +1,58 @@
+---
+import "../styles/global.css";
+import "../styles/giving.css";
+import { DEMO } from "../lib/giving/env";
+
+interface Props {
+  title: string;
+  /** Pages showing a giver's details are kept out of search engines. */
+  noindex?: boolean;
+}
+
+const { title, noindex = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Miracle Dome City</title>
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="referrer" content="same-origin" />
+    <meta name="theme-color" content="#f3eadb" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="giving">
+    {DEMO && <p class="giving-demo-bar">Practice mode: no real payments are taken.</p>}
+
+    <header class="giving-header">
+      <a class="giving-brand" href="/" aria-label="Miracle Dome City home">
+        <img src="/images/mdc-mark-dark.webp" alt="" width="320" height="133" />
+        <span>
+          <span class="giving-brand__name">Miracle Dome City</span>
+          <span class="giving-brand__tag">Where Heaven Meets Earth</span>
+        </span>
+      </a>
+      <a class="giving-header__back" href="/">Back to the website</a>
+    </header>
+
+    <main class="giving-main">
+      <slot />
+    </main>
+
+    <footer class="giving-footer">
+      <p>
+        Card payments are processed by Commercial Bank of Ceylon PLC over a secure connection. Your card details
+        are entered on the bank's page and are never seen or stored by this website.
+      </p>
+      <p>&copy; {new Date().getFullYear()} Miracle Dome City</p>
+    </footer>
+  </body>
+</html>

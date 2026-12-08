@@ -1,0 +1,101 @@
+---
+// Step 2: the summary, terms and PAY NOW button (the second half of paynow.php).
+import GivingLayout from "../../layouts/GivingLayout.astro";
+import { findGiving } from "../../lib/giving/db";
+import { linkSecret } from "../../lib/giving/env";
+import { SUPPORT_EMAIL, money } from "../../lib/giving/settings";
+import { orderTokenIsValid } from "../../lib/giving/signing";
+
+export const prerender = false;
+
+const order = Astro.url.searchParams.get("order") ?? "";
+const token = Astro.url.searchParams.get("t") ?? "";
+
+if (!order || !orderTokenIsValid(order, token, linkSecret())) return Astro.redirect("/give");
+
+const giving = await findGiving(order);
+if (!giving) return Astro.redirect("/give");
+
+const name = [giving.title, giving.first_name, giving.last_name].filter(Boolean).join(" ");
+const pending = giving.payment_status === "PENDING";
+---
+
+<GivingLayout title="Your giving" noindex>
+  <p class="eyebrow">Step 2 of 3</p>
+  <h1>Check your giving</h1>
+
+  <section class="giving-card">
+    <h2>Giving summary</h2>
+    <dl class="giving-summary">
+      <dt>Name</dt>
+      <dd>{name}</dd>
+      <dt>Email</dt>
+      <dd>{giving.email}</dd>
+      <dt>Phone</dt>
+      <dd>{giving.phone}</dd>
+      <dt>Country</dt>
+      <dd>{giving.country}</dd>
+      <dt>Towards</dt>
+      <dd>{giving.purpose}</dd>
+      <dt>Reference</dt>
+      <dd>{giving.order_number}</dd>
+      <dt>Amount</dt>
+      <dd class="is-total">{money(giving.currency, giving.amount)}</dd>
+    </dl>
+    <div class="giving-actions">
+      <a class="text-link" href="/give" style="margin-top: 0">Change details</a>
+    </div>
+  </section>
+
+  {
+    pending ? (
+      <form class="giving-card giving-form" method="post" action="/give/pay" data-pay-form>
+        <h2>Terms and conditions</h2>
+        <div class="giving-terms">
+          <p>All giving to Miracle Dome City is voluntary and cannot be refunded.</p>
+          <p>
+            If a payment is duplicated or taken in error, please email the details within 24 hours to{" "}
+            <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+          </p>
+          <p>
+            Payments are processed by Commercial Bank of Ceylon PLC. When you continue you will be taken to the bank's
+            secure page to enter your card details. Your card details are never recorded or stored on this website.
+            Once the bank confirms your payment you will see a receipt with your reference.
+          </p>
+        </div>
+
+        <label class="giving-agree">
+          <input type="checkbox" name="agree" value="yes" required data-agree />
+          <span>I agree to the terms and conditions</span>
+        </label>
+
+        <input type="hidden" name="order" value={giving.order_number} />
+        <input type="hidden" name="t" value={token} />
+
+        <div class="giving-actions">
+          <button class="btn btn--solid" type="submit" data-pay-btn>
+            Pay {money(giving.currency, giving.amount)} now
+          </button>
+        </div>
+      </form>
+    ) : (
+      <section class="giving-card">
+        <p>
+          This giving is already complete (status: <strong>{giving.payment_status}</strong>).{" "}
+          <a class="text-link" href="/give" style="margin-top: 0">Give again</a>
+        </p>
+      </section>
+    )
+  }
+</GivingLayout>
+
+<script>
+  // PAY NOW stays disabled until the terms are agreed (as in the original).
+  const agree = document.querySelector<HTMLInputElement>("[data-agree]");
+  const pay = document.querySelector<HTMLButtonElement>("[data-pay-btn]");
+  if (agree && pay) {
+    const sync = () => (pay.disabled = !agree.checked);
+    agree.addEventListener("change", sync);
+    sync();
+  }
+</script>
