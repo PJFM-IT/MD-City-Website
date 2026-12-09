@@ -1,0 +1,125 @@
+name: Deploy MD City Website (Test)
+
+on:
+  push:
+    branches:
+      - test
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: pjfm-it/md-city-website
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Image tags
+        id: meta
+        run: |
+          TAG="sha-${GITHUB_SHA::12}"
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "Building $IMAGE:$TAG"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+            ${{ steps.meta.outputs.image }}:test-latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: [self-hosted, linux, md-city-website-test]
+    env:
+      DEPLOY_DIR: /opt/apps/md-city-website
+      DATA_DIR: /srv/data/md-city-website
+      IMAGE: ${{ needs.build.outputs.image }}
+      IMAGE_TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare deploy and data dirs
+        run: |
+          mkdir -p "$DEPLOY_DIR" "$DATA_DIR/giving-demo"
+
+      - name: Sync compose + nginx helpers
+        run: |
+          cp docker-compose.yml "$DEPLOY_DIR/"
+          cp -a deploy "$DEPLOY_DIR/" 2>/dev/null || true
+          cp .env.example "$DEPLOY_DIR/" 2>/dev/null || true
+          date -u +"deployed=%Y-%m-%dT%H:%M:%SZ commit=$GITHUB_SHA image=$IMAGE:$IMAGE_TAG" > "$DEPLOY_DIR/.deploy-info"
+
+      - name: Ensure .env exists
+        run: |
+          if [ ! -f "$DEPLOY_DIR/.env" ]; then
+            cp "$DEPLOY_DIR/.env.example" "$DEPLOY_DIR/.env"
+            echo "::warning::Created .env from .env.example. Fill secrets on the server."
+          fi
+          if [ -s "$DEPLOY_DIR/.env" ] && [ "$(tail -c1 "$DEPLOY_DIR/.env" | wc -l)" -eq 0 ]; then
+            echo >> "$DEPLOY_DIR/.env"
+          fi
+          grep -q '^DATA_DIR=' "$DEPLOY_DIR/.env" || echo "DATA_DIR=$DATA_DIR" >> "$DEPLOY_DIR/.env"
+          grep -q '^APP_BIND=' "$DEPLOY_DIR/.env" || echo "APP_BIND=127.0.0.1" >> "$DEPLOY_DIR/.env"
+          grep -q '^APP_PORT=' "$DEPLOY_DIR/.env" || echo "APP_PORT=4321" >> "$DEPLOY_DIR/.env"
+          if grep -q '^IMAGE=' "$DEPLOY_DIR/.env"; then
+            sed -i "s|^IMAGE=.*|IMAGE=$IMAGE|" "$DEPLOY_DIR/.env"
+          else
+            echo "IMAGE=$IMAGE" >> "$DEPLOY_DIR/.env"
+          fi
+          if grep -q '^IMAGE_TAG=' "$DEPLOY_DIR/.env"; then
+            sed -i "s|^IMAGE_TAG=.*|IMAGE_TAG=$IMAGE_TAG|" "$DEPLOY_DIR/.env"
+          else
+            echo "IMAGE_TAG=$IMAGE_TAG" >> "$DEPLOY_DIR/.env"
+          fi
+          chmod 600 "$DEPLOY_DIR/.env" || true
+
+      - name: Log in to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Pull and start container
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: |
+          docker compose pull
+          docker compose up -d --remove-orphans --force-recreate
+
+      - name: Health check
+        run: |
+          sleep 10
+          curl -fsS "http://127.0.0.1:4321/" >/dev/null
+          echo "Health OK on 127.0.0.1:4321"
+
+      - name: Keep devops group access
+        if: always() && !cancelled()
+        continue-on-error: true
+        run: |
+          sudo chgrp devops "$DEPLOY_DIR/.env" 2>/dev/null || chgrp devops "$DEPLOY_DIR/.env" || true
+          sudo chmod 660 "$DEPLOY_DIR/.env" 2>/dev/null || chmod 660 "$DEPLOY_DIR/.env" || true
+          sudo chgrp -R devops "$DEPLOY_DIR" 2>/dev/null || true

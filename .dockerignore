@@ -1,0 +1,15 @@
+.git
+.github
+.astro
+.vercel
+.data
+dist
+node_modules
+.env
+.env.*
+!.env.example
+*.md
+.vscode
+scripts
+AGENTS.md
+CLAUDE.md

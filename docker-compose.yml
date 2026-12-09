@@ -1,0 +1,27 @@
+services:
+  app:
+    image: ${IMAGE:-ghcr.io/pjfm-it/md-city-website}:${IMAGE_TAG:-test-latest}
+    container_name: md-city-website
+    restart: unless-stopped
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-4321}:4321"
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "4321"
+      NODE_ENV: production
+    volumes:
+      - ${DATA_DIR:-./data}/giving-demo:/app/.data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4321/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
