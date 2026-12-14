@@ -354,7 +354,8 @@ const glitter = Array.from({ length: 30 }, () => ({
   .hero__actions.hero-reveal { transition-delay: 2.7s; }
 
   /* ---------- Start sequence ----------
-     Nothing shows until the 3D city is on screen (.is-ready). Then the title drops in over it.
+     The title drops in together with the 3D city (.is-3d, .is-ready); if the city is slow, the
+     title comes anyway after a short wait, so the hero is never left empty.
      The illustration only appears as a fallback (.is-fallback) when 3D isn't available. */
   .hero__media {
     background:
@@ -460,15 +461,20 @@ const glitter = Array.from({ length: 30 }, () => ({
   const mount = hero?.querySelector<HTMLElement>("[data-hero-3d]");
 
   // Show the hero text: it drops in over whatever is on screen at that moment.
+  const showText = () => hero?.classList.add("is-ready");
+
+  // The 3D city (or its fallback) is up: show the text if not shown yet, and let the Explore map
+  // attach to the same city. Sent only once the city really exists, never just for the text.
+  let cityUp = false;
   const reveal = () => {
-    if (hero?.classList.contains("is-ready")) return;
-    hero?.classList.add("is-ready");
-    // Lets the Explore map start building in the background now that the hero is up.
+    showText();
+    if (cityUp) return;
+    cityUp = true;
     window.dispatchEvent(new Event("hero:ready"));
   };
   // No 3D (unsupported, failed or too slow): show the illustration and drop the text over it.
   const fallback = () => {
-    if (hero?.classList.contains("is-ready")) return;
+    if (cityUp) return;
     const tpl = hero?.querySelector<HTMLTemplateElement>("[data-hero-fallback]");
     if (tpl) {
       const parent = tpl.parentElement;
@@ -509,21 +515,54 @@ const glitter = Array.from({ length: 30 }, () => ({
       .finally(() => window.clearTimeout(safety));
   };
 
+  // The title normally drops in with the 3D city. If the city takes longer than 2 seconds once
+  // the hero is on screen (slow phone or connection), the title comes anyway.
+  if ("IntersectionObserver" in window && hero) {
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= 0.35) {
+          seen.disconnect();
+          window.setTimeout(showText, 2000);
+        }
+      },
+      { threshold: [0, 0.35, 1] },
+    );
+    seen.observe(hero);
+  }
+
+  // Download the 3D code while the film plays (only downloading, nothing is built, so the film
+  // does not stutter); building starts as soon as the visitor scrolls on.
+  const preload = () => import("../../scripts/city3d").catch(() => {});
+  const whenIdle = (fn: () => void) =>
+    "requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500);
+  if (document.readyState === "complete") whenIdle(preload);
+  else window.addEventListener("load", () => whenIdle(preload), { once: true });
+
   // While the film section above the hero is on screen, don't build the 3D city: it fights the
   // video for the GPU/CPU and makes playback stutter. Start it as soon as the visitor scrolls on
   // (or straight away if the page opens further down, e.g. from a #link).
+  // The hero coming into view counts too: the film section stays pinned underneath the hero
+  // (stacking sections), so it can still look fully "on screen" while the hero slides over it.
   const intro = document.querySelector<HTMLElement>("[data-intro]");
-  if (intro && "IntersectionObserver" in window) {
+  if (intro && hero && "IntersectionObserver" in window) {
+    let booted = false;
+    const once = () => {
+      if (booted) return;
+      booted = true;
+      watcher.disconnect();
+      boot();
+    };
     const watcher = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.intersectionRatio < 0.9) {
-          watcher.disconnect();
-          boot();
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === intro && entry.intersectionRatio < 0.9) once();
+          if (entry.target === hero && entry.intersectionRatio > 0.08) once();
         }
       },
-      { threshold: [0, 0.9, 1] },
+      { threshold: [0, 0.08, 0.9, 1] },
     );
     watcher.observe(intro);
+    watcher.observe(hero);
   } else {
     boot();
   }
