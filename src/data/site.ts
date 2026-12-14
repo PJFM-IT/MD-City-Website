@@ -27,7 +27,6 @@ export const SUBTITLE_LANGS = [
 
 export const navLinks = [
   { href: "#watch", label: "Home" },
-  { href: "#vision", label: "The Vision" },
   { href: "#explore", label: "Explore" },
   { href: "#zion-grounds", label: "Zion Grounds" },
   { href: "#carmel-hill", label: "Carmel Hill" },
@@ -38,7 +37,7 @@ export const navLinks = [
 
 export const footerLinks = [
   { href: "#watch", label: "Home" },
-  { href: "#vision", label: "The Vision" },
+  { href: "#explore", label: "Explore" },
   { href: "#zion-grounds", label: "Zion Grounds" },
   { href: "#carmel-hill", label: "Carmel Hill" },
   { href: "#facility", label: "Facility" },
