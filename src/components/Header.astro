@@ -78,11 +78,13 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     inset: 0 0 auto;
     z-index: 50;
     height: var(--header-h);
-    /* beige blending into a soft sage green */
-    background: linear-gradient(100deg, #f1e7cf 0%, #e7e4c9 45%, #d3dec6 100%);
-    border-bottom: 1px solid var(--color-line);
+    /* Always transparent. Over dark sections the header switches to its light colours
+       (the script adds .theme-dark), so the menu stays readable everywhere. */
+    background: transparent;
+    border-bottom: 1px solid transparent;
     transition:
       background 0.4s var(--ease-out),
+      border-color 0.4s var(--ease-out),
       box-shadow 0.4s var(--ease-out),
       height 0.4s var(--ease-out),
       transform 0.45s var(--ease-out);
@@ -105,7 +107,7 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     padding: 0.7rem max(1.25rem, env(safe-area-inset-right)) calc(0.7rem + env(safe-area-inset-bottom))
       max(1.25rem, env(safe-area-inset-left));
     border-top: 1px solid var(--color-line);
-    background: rgba(15, 36, 27, 0.98);
+    background: rgba(42, 31, 37, 0.98);
     box-shadow: 0 -10px 30px rgba(39, 26, 18, 0.3);
     transform: translateY(110%);
     transition: transform 0.45s var(--ease-out);
@@ -155,9 +157,6 @@ import { navLinks as links, GIVING_URL } from "../data/site";
 
   .site-header.is-scrolled {
     height: calc(var(--header-h) - 0.9rem);
-    /* Nearly solid instead of a frosted blur: a blur is redrawn on every scroll frame. */
-    background: linear-gradient(100deg, #f1e7cf 0%, #e7e4c9 45%, #d3dec6 100%);
-    box-shadow: 0 6px 24px rgba(15, 36, 27, 0.12);
   }
 
   .site-header__bar {
@@ -224,6 +223,11 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     text-transform: uppercase;
     white-space: nowrap;
     transition: color 0.25s var(--ease-out);
+  }
+
+  .site-header.theme-dark .top-nav__list a,
+  .site-header.theme-dark :global(.brand__text) {
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
   }
 
   .top-nav__list a::after {
@@ -322,7 +326,7 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     height: 100svh;
     padding: 1.4rem 1.5rem 1.75rem;
     border-left: 1px solid var(--color-line);
-    background: rgba(15, 36, 27, 0.97);
+    background: rgba(42, 31, 37, 0.97);
     transform: translateX(100%);
     transition: transform 0.4s var(--ease-out);
   }
@@ -447,9 +451,21 @@ import { navLinks as links, GIVING_URL } from "../data/site";
   // Header: smaller once scrolled; hidden while scrolling down, shown again on any scroll up.
   let lastY = window.scrollY;
   let queued = false;
+  // What is under the header? Every section is dark now (dusk brown or deeper), so the header keeps
+  // light text and the light logo; a section marked .theme-light would switch it to dark text.
+  const matchBackground = () => {
+    if (!header) return;
+    const probeY = Math.max(8, header.getBoundingClientRect().height / 2);
+    const under = document
+      .elementsFromPoint(window.innerWidth / 2, probeY)
+      .find((el) => !header.contains(el) && !el.closest("[data-give-bar], [data-nav], [data-nav-backdrop], astro-dev-toolbar"));
+    header.classList.toggle("theme-dark", !under?.closest(".theme-light"));
+  };
+
   const onScroll = () => {
     queued = false;
     const y = window.scrollY;
+    matchBackground();
     header?.classList.toggle("is-scrolled", y > 40);
     if (y < 120 || navOpen()) header?.classList.remove("is-hidden");
     else if (Math.abs(y - lastY) > 8) header?.classList.toggle("is-hidden", y > lastY);
@@ -466,6 +482,8 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     { passive: true },
   );
   onScroll();
+  window.addEventListener("load", matchBackground);
+  window.addEventListener("resize", matchBackground);
   // Keyboard users tabbing into the header always see it.
   header?.addEventListener("focusin", () => header.classList.remove("is-hidden"));
 

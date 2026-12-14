@@ -5,6 +5,16 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
 {
   INTRO_VIDEO_URL && (
     <section class="intro theme-dark" id="watch" data-intro aria-labelledby="intro-title">
+      <!-- Faint gold line drawing of the dome behind everything. -->
+      <svg class="intro__lineart" viewBox="0 0 600 420" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <path d="M40 420 V250 A260 230 0 0 1 560 250 V420" />
+          <path d="M90 420 V262 A210 186 0 0 1 510 262 V420" />
+          <path d="M140 420 V275 A160 142 0 0 1 460 275 V420" />
+          <path d="M0 419.5 H600" />
+        </g>
+      </svg>
+
       <div class="intro__layout container-wide">
       <div class="intro__copy">
         <p class="intro__kicker">Katunayake, Sri Lanka · Prophet Jerome Fernando Ministries</p>
@@ -25,7 +35,15 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
       </div>
 
       <div class="intro__media" data-intro-media>
-      <div class="intro__card" data-intro-card aria-label="Miracle Dome City film">
+      <!-- Gold outline around the dome-shaped window, with a small cross at its crown. -->
+      <span class="intro__arch" aria-hidden="true">
+        <svg class="intro__crown" viewBox="0 0 24 34" aria-hidden="true">
+          <path d="M12 1v32M5 9h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </span>
+      <img class="intro__float intro__float--a" src="/images/photos/giving-moment-02-960.webp" alt="" width="320" height="400" loading="eager" decoding="async" aria-hidden="true" />
+      <img class="intro__float intro__float--b" src="/images/photos/giving-moment-21-960.webp" alt="" width="320" height="400" loading="eager" decoding="async" aria-hidden="true" />
+      <div class="intro__card theme-dark" data-intro-card aria-label="Miracle Dome City film">
       <button class="intro__close" type="button" data-intro-close aria-label="Close video" tabindex="-1">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -131,10 +149,16 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     min-height: 100svh;
     padding-block: calc(var(--header-h) + clamp(1.5rem, 4vw, 3rem)) clamp(2.5rem, 6vw, 4.5rem);
     overflow: hidden;
+    /* Dusk over the city, as in the opening 3D scene: a dusky mauve sky, a warm sunset glow
+       behind the film, and deep plum-brown land below. */
+    --color-gold: #d4ad68;
+    --color-muted: rgba(243, 234, 214, 0.76);
     background:
-      radial-gradient(ellipse 60% 55% at 78% 45%, rgba(201, 164, 92, 0.14), transparent 70%),
-      radial-gradient(ellipse 50% 60% at 0% 100%, rgba(31, 77, 58, 0.55), transparent 70%),
-      #0f241b;
+      radial-gradient(ellipse 50% 45% at 72% 52%, rgba(240, 180, 112, 0.34), transparent 70%),
+      radial-gradient(ellipse 80% 22% at 60% 62%, rgba(232, 168, 98, 0.22), transparent 75%),
+      radial-gradient(ellipse 60% 50% at 95% 0%, rgba(122, 80, 104, 0.45), transparent 70%),
+      radial-gradient(ellipse 55% 45% at 0% 0%, rgba(107, 93, 72, 0.4), transparent 70%),
+      linear-gradient(180deg, #3a2c30 0%, #2c2026 48%, #1f171c 100%);
   }
 
   .intro__layout {
@@ -206,23 +230,139 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
   }
 
   /* ---------- Film card ---------- */
+  /* ---------- The dome window ---------- */
+  /* The film is seen through an opening shaped like the Miracle Dome: an elliptical crown on top,
+     softly squared at the base. (Percent radii keep the same shape at every size.) */
+  .intro__media {
+    --dome: 50% 50% 1.4rem 1.4rem / 42% 42% 1.4rem 1.4rem;
+    position: relative;
+    z-index: 1;
+    padding-top: 2.6rem;
+  }
+
   .intro__card {
     position: relative;
+    z-index: 2;
     padding: 6px;
-    border: 1px solid rgba(201, 164, 92, 0.35);
-    border-radius: 1.6rem;
-    background: rgba(255, 255, 255, 0.03);
-    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.75);
+    border: 1px solid rgba(212, 173, 104, 0.45);
+    border-radius: var(--dome);
+    background: rgba(243, 234, 214, 0.07);
+    box-shadow:
+      0 0 70px -10px rgba(240, 180, 112, 0.35),
+      0 50px 90px -45px rgba(0, 0, 0, 0.7),
+      0 0 0 1px rgba(255, 240, 210, 0.08) inset;
+    transition: border-radius 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Thin gold arch around the window, a second fainter one further out, and a cross on the crown. */
+  .intro__arch {
+    position: absolute;
+    inset: 1.3rem -1.3rem -1.3rem;
+    z-index: 1;
+    border: 1px solid rgba(212, 173, 104, 0.55);
+    border-radius: 50% 50% 2rem 2rem / 44% 44% 2rem 2rem;
+    pointer-events: none;
+    translate: calc(var(--mx, 0) * 6px) calc(var(--my, 0) * 4px);
+    transition: translate 0.8s var(--ease-out);
+  }
+
+  .intro__arch::after {
+    content: "";
+    position: absolute;
+    inset: -1.3rem;
+    border: 1px solid rgba(212, 173, 104, 0.22);
+    border-radius: inherit;
+  }
+
+  .intro__crown {
+    position: absolute;
+    top: -2.3rem;
+    left: 50%;
+    width: 1.1rem;
+    height: 1.6rem;
+    margin-left: -0.55rem;
+    color: #e4c57a;
+    filter: drop-shadow(0 0 8px rgba(241, 212, 136, 0.8));
+  }
+
+  /* Two giving-day photos resting against the dome, drifting gently. */
+  .intro__float {
+    position: absolute;
+    z-index: 3;
+    width: clamp(6.5rem, 10vw, 9.5rem);
+    aspect-ratio: 4 / 5;
+    height: auto;
+    object-fit: cover;
+    border: 5px solid #f3ead6;
+    border-radius: 0.8rem;
+    box-shadow: 0 22px 40px -18px rgba(0, 0, 0, 0.75);
+    pointer-events: none;
+    animation: intro-drift 7s ease-in-out infinite;
+    transition: translate 0.8s var(--ease-out);
+  }
+
+  .intro__float--a {
+    top: 0.5rem;
+    right: -2.4rem;
+    rotate: 7deg;
+    translate: calc(var(--mx, 0) * -16px) calc(var(--my, 0) * -12px);
+  }
+
+  .intro__float--b {
+    top: 24%;
+    left: -4.2rem;
+    rotate: -6deg;
+    translate: calc(var(--mx, 0) * 14px) calc(var(--my, 0) * 10px);
+    animation-delay: -3.5s;
+  }
+
+  @keyframes intro-drift {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* Faint line drawing of the dome behind the page. */
+  .intro__lineart {
+    position: absolute;
+    right: -6%;
+    bottom: 0;
+    z-index: 0;
+    width: min(62vw, 980px);
+    height: auto;
+    color: rgba(228, 197, 122, 0.1);
+    pointer-events: none;
+  }
+
+  .intro__layout {
+    position: relative;
+    z-index: 1;
   }
 
   .intro__stage {
     position: relative;
     container-type: inline-size;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 10.5;
     overflow: hidden;
-    border-radius: 1.2rem;
+    border-radius: var(--dome);
     background: #000;
     perspective: 2200px;
+    transition: border-radius 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Opened in the middle of the screen: the whole 16:9 picture, in a plain rounded frame. */
+  .intro.is-theater .intro__card {
+    border-radius: 1.6rem;
+  }
+
+  /* Let the opened film rise above the backdrop (no in-between layers holding it down). */
+  .intro.is-theater .intro__layout,
+  .intro.is-theater .intro__media {
+    z-index: auto;
+  }
+
+  .intro.is-theater .intro__stage {
+    aspect-ratio: 16 / 9;
+    border-radius: 1.2rem;
   }
 
   /* ---------- The film / turning card ---------- */
@@ -269,7 +409,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
       radial-gradient(ellipse 70% 60% at 50% 0%, rgba(241, 212, 136, 0.22), transparent 70%),
       linear-gradient(180deg, rgba(46, 32, 23, 0.8), rgba(46, 32, 23, 0.95)),
       url("/videos/intro-poster.jpg") center / cover no-repeat,
-      #08140e;
+      #120d10;
     text-align: center;
   }
 
@@ -342,7 +482,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     inset: 0;
     z-index: 60;
     background:
-      radial-gradient(ellipse 70% 60% at 50% 50%, rgba(31, 77, 58, 0.35), transparent 75%),
+      radial-gradient(ellipse 70% 60% at 50% 50%, rgba(90, 64, 70, 0.35), transparent 75%),
       rgba(6, 14, 10, 0.94);
     opacity: 0;
     visibility: hidden;
@@ -380,7 +520,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     padding: 0;
     border: 1px solid rgba(201, 164, 92, 0.6);
     border-radius: 50%;
-    background: rgba(15, 36, 27, 0.8);
+    background: rgba(42, 31, 37, 0.8);
     color: #f3ead6;
     cursor: pointer;
     opacity: 0;
@@ -473,10 +613,11 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
   /* ---------- Controls ---------- */
   .intro__controls {
     position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
+    top: 9%;
+    left: 50%;
     z-index: 2;
     display: flex;
+    translate: -50% 0;
     align-items: center;
     gap: 0.2rem;
     padding: 0.3rem;
@@ -488,10 +629,22 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     transition: opacity 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
   }
 
-  .intro:hover .intro__controls,
+  .intro__card:hover .intro__controls,
   .intro__controls:focus-within {
     opacity: 1;
     border-color: rgba(241, 212, 136, 0.7);
+  }
+
+  /* With a mouse, the controls stay out of the picture until the film is pointed at. */
+  @media (hover: hover) {
+    .intro__controls {
+      opacity: 0;
+    }
+  }
+
+  .intro.is-theater .intro__controls {
+    top: 1rem;
+    opacity: 1;
   }
 
   .intro__sound {
@@ -570,7 +723,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
   }
 
   .intro__lang option {
-    color: #0f241b;
+    color: #2a1f25;
     background: #f4f1ec;
   }
 
@@ -611,18 +764,30 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
       max-width: 18ch;
     }
 
+    .intro__media {
+      margin-inline: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
     .intro__card {
-      border-radius: 1.2rem;
       padding: 4px;
     }
 
-    .intro__stage {
-      border-radius: 0.95rem;
+    .intro__float {
+      width: clamp(4.5rem, 20vw, 6.5rem);
+      border-width: 3px;
+    }
+
+    .intro__float--a { right: -1.4rem; }
+    .intro__float--b { left: -1.8rem; top: 24%; }
+
+    .intro__lineart {
+      width: 120vw;
+      right: -30%;
     }
 
     .intro__controls {
-      top: 0.5rem;
-      left: 0.5rem;
+      top: 7%;
     }
   }
 
@@ -642,6 +807,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
 
   @media (prefers-reduced-motion: reduce) {
     .intro__copy > *,
+    .intro__float,
     .intro__sound.is-muted,
     .intro__back-btn {
       animation: none;
@@ -936,6 +1102,30 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
         }
       }
     });
+
+    // ----- Gentle depth: the photos and the gold arch drift a little with the mouse -----
+    const mediaBox = intro.querySelector<HTMLElement>("[data-intro-media]");
+    if (mediaBox && window.matchMedia("(hover: hover) and (pointer: fine)").matches && !reduceMotion()) {
+      let px = 0;
+      let py = 0;
+      let pending = false;
+      intro.addEventListener("pointermove", (e) => {
+        const r = intro.getBoundingClientRect();
+        px = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        py = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          mediaBox.style.setProperty("--mx", px.toFixed(3));
+          mediaBox.style.setProperty("--my", py.toFixed(3));
+        });
+      });
+      intro.addEventListener("pointerleave", () => {
+        mediaBox.style.setProperty("--mx", "0");
+        mediaBox.style.setProperty("--my", "0");
+      });
+    }
 
     // ----- Subtitles -----
     // The chosen language's track is loaded (mode "hidden") and its current cue drawn in .intro__subs.

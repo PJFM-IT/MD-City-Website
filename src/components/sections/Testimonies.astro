@@ -42,7 +42,7 @@ const sparks = Array.from({ length: 8 }, (_, i) => i * 45);
     padding-block: var(--space-2xl);
     background:
       radial-gradient(ellipse at 85% 0%, rgba(140, 100, 36, 0.1), transparent 55%),
-      radial-gradient(ellipse at 10% 100%, rgba(31, 77, 58, 0.07), transparent 55%),
+      radial-gradient(ellipse at 10% 100%, rgba(90, 64, 70, 0.07), transparent 55%),
       var(--color-charcoal);
     overflow: hidden;
   }
@@ -99,17 +99,18 @@ const sparks = Array.from({ length: 8 }, (_, i) => i * 45);
     aspect-ratio: 1;
     margin: 0;
     padding: 15%;
-    border: 1px solid rgba(140, 100, 36, 0.45);
+    border: 1px solid rgba(212, 173, 104, 0.5);
     border-radius: 50%;
     text-align: center;
+    /* Glass bubble catching the sunset: a warm glow low on the rim (the shine is ::before). */
     background:
-      radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.95) 0 6%, rgba(255, 255, 255, 0) 16%),
-      radial-gradient(circle at 70% 82%, rgba(201, 164, 92, 0.22), rgba(201, 164, 92, 0) 40%),
-      radial-gradient(circle at 50% 45%, rgba(251, 246, 234, 0.96) 55%, rgba(236, 222, 190, 0.92) 100%);
+      radial-gradient(circle at 70% 85%, rgba(240, 180, 112, 0.28), rgba(240, 180, 112, 0) 45%),
+      radial-gradient(circle at 50% 45%, rgba(255, 240, 215, 0.06) 55%, rgba(255, 236, 205, 0.14) 100%);
     box-shadow:
-      inset 0 0 0 6px rgba(255, 255, 255, 0.35),
-      inset -14px -18px 40px rgba(140, 100, 36, 0.12),
-      0 26px 50px -30px rgba(60, 40, 15, 0.5);
+      inset 0 0 0 6px rgba(255, 240, 215, 0.05),
+      inset -14px -18px 40px rgba(240, 180, 112, 0.1),
+      0 26px 50px -30px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(3px);
     outline: none;
   }
 
@@ -122,7 +123,7 @@ const sparks = Array.from({ length: 8 }, (_, i) => i * 45);
     width: 18%;
     height: 7%;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 244, 220, 0.3);
     transform: rotate(35deg);
     filter: blur(1px);
     pointer-events: none;
@@ -131,8 +132,8 @@ const sparks = Array.from({ length: 8 }, (_, i) => i * 45);
   .bubble:focus-visible {
     box-shadow:
       0 0 0 2px var(--color-gold),
-      inset -14px -18px 40px rgba(140, 100, 36, 0.12),
-      0 26px 50px -30px rgba(60, 40, 15, 0.5);
+      inset -14px -18px 40px rgba(240, 180, 112, 0.1),
+      0 26px 50px -30px rgba(0, 0, 0, 0.6);
   }
 
   .bubble-slot--1 { --size: 22rem; }
