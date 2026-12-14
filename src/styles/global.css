@@ -14,9 +14,9 @@
   --color-gold: #8a6424;
   --color-gold-bright: #6f4f1a;
   --color-gold-dim: #b99a62;
-  --color-on-gold: #f6eedb;
-  --color-gold-fill: #1f4d3a; /* buttons: deep emerald with ivory text, both themes; details are gold */
-  --color-fill-hover: #173d2e;
+  --color-on-gold: #13251b;
+  --color-gold-fill: #e88b3c; /* buttons: warm orange with deep green text, both themes; details are gold */
+  --color-fill-hover: #f29d55;
   --color-white: #0f241b;
   --color-muted: rgba(15, 36, 27, 0.74);
   --color-line: rgba(140, 100, 36, 0.25);
@@ -36,7 +36,7 @@
   --color-gold: #c9a45c;
   --color-gold-bright: #e4c57a;
   --color-gold-dim: #8f7340;
-  --color-on-gold: #f6eedb;
+  --color-on-gold: #13251b;
   --color-white: #f3ead6;
   --color-muted: rgba(243, 234, 214, 0.74);
   --color-line: rgba(201, 164, 92, 0.22);

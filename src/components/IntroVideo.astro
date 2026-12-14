@@ -4,7 +4,33 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
 
 {
   INTRO_VIDEO_URL && (
-    <section class="intro theme-dark" id="watch" data-intro aria-label="Miracle Dome City film">
+    <section class="intro theme-dark" id="watch" data-intro aria-labelledby="intro-title">
+      <div class="intro__layout container-wide">
+      <div class="intro__copy">
+        <p class="intro__kicker">Katunayake, Sri Lanka · Prophet Jerome Fernando Ministries</p>
+        <h2 class="intro__headline" id="intro-title">
+          Someone is travelling to find hope. Help us have a place ready.
+        </h2>
+        <p class="intro__lede">
+          Your gift builds beds for the weary, space for thousands to worship, and a mountain for
+          prayer. Be one of the builders.
+        </p>
+        <div class="intro__actions">
+          <a class="btn btn--solid intro__give" href={GIVING_URL}>Give today</a>
+          <button class="btn intro__watch" type="button" data-intro-watch>
+            <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>
+            Watch the story
+          </button>
+        </div>
+      </div>
+
+      <div class="intro__media" data-intro-media>
+      <div class="intro__card" data-intro-card aria-label="Miracle Dome City film">
+      <button class="intro__close" type="button" data-intro-close aria-label="Close video" tabindex="-1">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
       <div class="intro__stage" data-intro-stage>
         <!-- Two-sided card: the film on the front; when it ends the card turns over to the Giving
              invitation on the back, then turns back and the film plays again. -->
@@ -38,15 +64,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
           </div>
         </div>
 
-        <div class="intro__shade" aria-hidden="true"></div>
         <div class="intro__fade" aria-hidden="true"></div>
-
-        <!-- Title over the film. -->
-        <div class="intro__content">
-          <span class="intro__ornament" aria-hidden="true"></span>
-          <p class="intro__eyebrow">Where Heaven Meets Earth</p>
-          <p class="intro__title">Miracle Dome City</p>
-        </div>
 
         <!-- Translated subtitles sit just above the film's own (burned-in) English captions. -->
         <p class="intro__subs" data-intro-subs aria-live="polite" hidden></p>
@@ -82,11 +100,11 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
           <span data-intro-progress></span>
         </div>
       </div>
-
-      <a class="intro__scroll" href="#top" aria-label="Scroll to explore">
-        <span>Scroll</span>
-        <i aria-hidden="true"></i>
-      </a>
+      </div>
+      </div>
+      </div>
+      <!-- Dark backdrop behind the film while it is opened in the middle of the screen. -->
+      <div class="intro__backdrop" data-intro-backdrop aria-hidden="true"></div>
     </section>
   )
 }
@@ -102,21 +120,108 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
 </script>
 
 <style>
-  /* First section of the page. The film plays with sound and fills the screen below the header,
-     with the Miracle Dome City title over it. */
+  /* First section of the page: the invitation on the left, the film in a rounded card on the right
+     (stacked on phones: words first, then the film). */
   .intro {
     --gold-hi: #f1d488;
     position: relative;
     isolation: isolate;
-    height: 100svh;
-    min-height: 26rem;
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: calc(var(--header-h) + clamp(1.5rem, 4vw, 3rem)) clamp(2.5rem, 6vw, 4.5rem);
     overflow: hidden;
-    background: #08140e;
+    background:
+      radial-gradient(ellipse 60% 55% at 78% 45%, rgba(201, 164, 92, 0.14), transparent 70%),
+      radial-gradient(ellipse 50% 60% at 0% 100%, rgba(31, 77, 58, 0.55), transparent 70%),
+      #0f241b;
+  }
+
+  .intro__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  /* ---------- Words ---------- */
+  .intro__copy > * {
+    animation: intro-rise 1.1s var(--ease-out) both;
+  }
+
+  .intro__copy > :nth-child(2) { animation-delay: 0.1s; }
+  .intro__copy > :nth-child(3) { animation-delay: 0.2s; }
+  .intro__copy > :nth-child(4) { animation-delay: 0.3s; }
+
+  @keyframes intro-rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .intro__kicker {
+    margin: 0 0 1.1rem;
+    color: var(--color-gold);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .intro__headline {
+    margin: 0;
+    max-width: 15ch;
+    color: var(--color-white);
+    font-family: var(--font-serif);
+    font-size: clamp(2.3rem, 4.6vw, 4.1rem);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.005em;
+    text-transform: none;
+  }
+
+  .intro__lede {
+    margin: 1.4rem 0 0;
+    max-width: 32rem;
+    color: var(--color-muted);
+    font-size: clamp(1rem, 1.3vw, 1.12rem);
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .intro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 2rem;
+  }
+
+  .intro__actions .btn {
+    min-height: 3.1rem;
+    padding-inline: 1.7rem;
+    font-size: 0.7rem;
+  }
+
+  .intro__watch {
+    cursor: pointer;
+  }
+
+  /* ---------- Film card ---------- */
+  .intro__card {
+    position: relative;
+    padding: 6px;
+    border: 1px solid rgba(201, 164, 92, 0.35);
+    border-radius: 1.6rem;
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.75);
   }
 
   .intro__stage {
-    position: absolute;
-    inset: var(--header-h) 0 0;
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 1.2rem;
+    background: #000;
     perspective: 2200px;
   }
 
@@ -220,72 +325,108 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     animation: intro-pulse 2.6s ease-in-out infinite;
   }
 
-  /* ---------- Shade + title ---------- */
-  /* Light touch: a soft darkening behind the title and at the bottom (controls, captions). */
-  .intro__shade {
-    position: absolute;
+  /* ---------- Theatre: "Watch the story" brings the film to the middle of the screen ---------- */
+  /* The section rises above the header and drops any scroll effect, so the fixed card and
+     backdrop are placed against the whole screen. */
+  .intro.is-theater {
+    z-index: 200;
+    transform: none !important;
+  }
+
+  :global(main.stack-sections) > .intro.is-theater::after {
+    opacity: 0;
+  }
+
+  .intro__backdrop {
+    position: fixed;
     inset: 0;
-    pointer-events: none;
+    z-index: 60;
     background:
-      radial-gradient(ellipse 55% 38% at 50% 44%, rgba(5, 4, 3, 0.55), transparent 75%),
-      linear-gradient(180deg, rgba(5, 4, 3, 0.3) 0%, transparent 22%);
-    transition: opacity 1.4s var(--ease-out);
+      radial-gradient(ellipse 70% 60% at 50% 50%, rgba(31, 77, 58, 0.35), transparent 75%),
+      rgba(6, 14, 10, 0.94);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s var(--ease-out), visibility 0s linear 0.45s;
+  }
+
+  .intro.is-theater .intro__backdrop {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.45s var(--ease-out);
+  }
+
+  .intro.is-theater .intro__card {
+    position: fixed;
+    inset: 0;
+    z-index: 61;
+    width: min(calc(100vw - 2rem), calc((100svh - 9.5rem) * 16 / 9 + 12px), 1600px);
+    height: fit-content;
+    margin: auto;
+  }
+
+  .intro__card.is-moving {
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .intro__close {
+    position: absolute;
+    top: -3.4rem;
+    right: 0;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid rgba(201, 164, 92, 0.6);
+    border-radius: 50%;
+    background: rgba(15, 36, 27, 0.8);
+    color: #f3ead6;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.8);
+    transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out), background 0.25s, visibility 0s linear 0.3s;
+  }
+
+  .intro.is-theater .intro__close {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.35s var(--ease-out) 0.35s, transform 0.35s var(--ease-out) 0.35s, background 0.25s;
+  }
+
+  .intro__close:hover,
+  .intro__close:focus-visible {
+    background: var(--color-gold-fill);
+    border-color: var(--color-gold-fill);
+    color: var(--color-on-gold);
+    outline: none;
+  }
+
+  /* Bigger card: the subtitles and controls can be a little larger too. */
+  .intro.is-theater .intro__subs {
+    font-size: clamp(0.85rem, 2cqw, 1.5rem);
+  }
+
+  @media (max-height: 520px) {
+    .intro.is-theater .intro__card {
+      width: min(calc(100vw - 6rem), calc((100svh - 1.5rem) * 16 / 9 + 12px));
+    }
+
+    .intro__close {
+      top: 0;
+      right: -3.4rem;
+    }
   }
 
   /* A faint fade along the very bottom keeps the controls readable. */
   .intro__fade {
     position: absolute;
     inset: auto 0 0;
-    height: 22%;
+    height: 18%;
     pointer-events: none;
     background: linear-gradient(180deg, transparent, rgba(5, 4, 3, 0.45));
-  }
-
-  .intro__content {
-    position: absolute;
-    inset: 0 0 18%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(0.7rem, 2vh, 1.2rem);
-    padding: 0 1.5rem;
-    text-align: center;
-    pointer-events: none;
-    transition:
-      opacity 1.4s var(--ease-out),
-      transform 1.6s var(--ease-out);
-  }
-
-  /* Title opening: after the first few seconds the title fades away and the film plays clean.
-     It comes back each time the film starts again. (Wide screens; on phones it sits above the
-     film and stays.) */
-  @media (min-aspect-ratio: 1/1) {
-    .intro.is-settled .intro__shade,
-    .intro.is-settled .intro__content {
-      opacity: 0;
-    }
-
-    .intro.is-settled .intro__content {
-      transform: scale(1.04);
-    }
-  }
-
-  .intro.is-flipped .intro__shade,
-  .intro.is-flipped .intro__content {
-    opacity: 0;
-  }
-
-  .intro__content > * {
-    animation: intro-rise 1.3s var(--ease-out) both;
-  }
-
-  .intro__content > :nth-child(2) { animation-delay: 0.15s; }
-  .intro__content > :nth-child(3) { animation-delay: 0.3s; }
-
-  @keyframes intro-rise {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: none; }
   }
 
   .intro__ornament {
@@ -295,39 +436,6 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     border: 1px solid var(--gold-hi);
     box-shadow: 0 0 10px rgba(241, 212, 136, 0.6);
     transform: rotate(45deg);
-  }
-
-  .intro__content > .intro__ornament {
-    animation-name: intro-rise-gem;
-  }
-
-  @keyframes intro-rise-gem {
-    from { opacity: 0; transform: translateY(18px) rotate(45deg); }
-    to { opacity: 1; transform: rotate(45deg); }
-  }
-
-  .intro__eyebrow {
-    margin: 0;
-    color: rgba(244, 241, 236, 0.92);
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: clamp(1.05rem, 2vw, 1.45rem);
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
-  }
-
-  .intro__title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2.1rem, 6.4vw, 5.6rem);
-    font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    background: linear-gradient(180deg, #fff3cf 0%, var(--gold-hi) 45%, #b8914c 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 3px 16px rgba(0, 0, 0, 0.75));
   }
 
   /* ---------- Subtitles ---------- */
@@ -346,7 +454,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     color: #fff;
     font-family: var(--font-body), "Nirmala UI", "Noto Sans Sinhala", "Noto Sans Tamil", "Noto Sans Devanagari",
       "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
-    font-size: clamp(0.8rem, 2vw, 1.4rem);
+    font-size: clamp(0.7rem, 2.4cqw, 1.15rem);
     font-weight: 500;
     line-height: 1.45;
     text-align: center;
@@ -355,8 +463,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
 
   /* When the film's own captions are trimmed off, ours take their place near the bottom. */
   .intro.captions-cut .intro__subs {
-    bottom: 5.5rem;
-    font-size: clamp(1rem, 1.9vw, 1.7rem);
+    bottom: 4.2rem;
   }
 
   .intro.is-flipped .intro__subs {
@@ -366,8 +473,8 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
   /* ---------- Controls ---------- */
   .intro__controls {
     position: absolute;
-    right: 1.5rem;
-    bottom: 1.5rem;
+    top: 0.75rem;
+    left: 0.75rem;
     z-index: 2;
     display: flex;
     align-items: center;
@@ -390,8 +497,8 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
   .intro__sound {
     display: grid;
     place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.1rem;
+    height: 2.1rem;
     padding: 0;
     border: 0;
     border-radius: 50%;
@@ -433,8 +540,8 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 2.5rem;
-    padding: 0 0.95rem 0 0.8rem;
+    min-height: 2.1rem;
+    padding: 0 0.75rem 0 0.65rem;
     border-radius: 999px;
     color: var(--color-white);
     cursor: pointer;
@@ -443,7 +550,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
 
   .intro__lang select {
     appearance: none;
-    max-width: 11rem;
+    max-width: 8.5rem;
     padding: 0 1rem 0 0;
     border: 0;
     background: transparent;
@@ -457,7 +564,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     background-repeat: no-repeat;
     color: inherit;
     font-family: var(--font-body), "Nirmala UI", "Microsoft YaHei", system-ui, sans-serif;
-    font-size: 0.76rem;
+    font-size: 0.7rem;
     cursor: pointer;
     outline: none;
   }
@@ -490,109 +597,51 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     transform-origin: left;
   }
 
-  /* ---------- Scroll cue ---------- */
-  .intro__scroll {
-    position: absolute;
-    left: 50%;
-    bottom: 1.4rem;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    transform: translateX(-50%);
-    color: rgba(244, 241, 236, 0.75);
-    font-size: 0.6rem;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
-  }
-
-  .intro__scroll i {
-    position: relative;
-    width: 1px;
-    height: 2.2rem;
-    overflow: hidden;
-    background: rgba(241, 212, 136, 0.25);
-  }
-
-  .intro__scroll i::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: -40%;
-    width: 1px;
-    height: 40%;
-    background: var(--gold-hi);
-    animation: intro-scroll 2.2s ease-in-out infinite;
-  }
-
-  @keyframes intro-scroll {
-    to { top: 100%; }
-  }
-
-  .intro__scroll:hover {
-    color: var(--gold-hi);
-  }
-
-  /* Wide screens: the film's own captions run along the bottom, so the scroll cue stays off. */
-  @media (min-aspect-ratio: 1/1) {
-    .intro__scroll {
-      display: none;
+  /* ---------- Smaller screens: words first, film underneath ---------- */
+  @media (max-width: 900px) {
+    .intro {
+      min-height: 0;
     }
-  }
 
-  /* ---------- Upright phones ---------- */
-  /* Filling a tall screen would cut off most of the picture, so the whole 16:9 film sits in the
-     middle: title above, controls below. */
-  @media (max-aspect-ratio: 1/1) {
+    .intro__layout {
+      grid-template-columns: 1fr;
+    }
+
+    .intro__headline {
+      max-width: 18ch;
+    }
+
+    .intro__card {
+      border-radius: 1.2rem;
+      padding: 4px;
+    }
+
     .intro__stage {
-      inset: auto 0;
-      top: 50%;
-      aspect-ratio: 16 / 9;
-      transform: translateY(-50%);
-      margin-top: calc(var(--header-h) / 2);
-    }
-
-    .intro__video {
-      object-fit: contain;
-    }
-
-    .intro__shade,
-    .intro__fade {
-      display: none;
-    }
-
-    .intro__content {
-      inset: auto 0 calc(100% + 1.75rem);
-      gap: 0.55rem;
-    }
-
-    .intro__title {
-      font-size: clamp(1.6rem, 8vw, 2.6rem);
-    }
-
-    .intro__eyebrow {
-      font-size: 1rem;
-    }
-
-    .intro__subs {
-      bottom: 19%;
-      font-size: 0.75rem;
+      border-radius: 0.95rem;
     }
 
     .intro__controls {
-      top: calc(100% + 1rem);
-      bottom: auto;
-      right: auto;
-      left: 50%;
-      transform: translateX(-50%);
+      top: 0.5rem;
+      left: 0.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .intro__actions .btn {
+      flex: 1 1 100%;
+    }
+
+    .intro__lang {
+      padding-inline: 0.6rem;
+    }
+
+    .intro__lang select {
+      max-width: 6.5rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .intro__content > *,
-    .intro__scroll i::after,
+    .intro__copy > *,
     .intro__sound.is-muted,
     .intro__back-btn {
       animation: none;
@@ -775,6 +824,118 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
         { threshold: [0, 0.5, 1] },
       ).observe(intro);
     }
+
+    // ----- "Watch the story": the film glides to the middle of the screen and plays from the start,
+    // with sound. A close button (or Esc, or a click on the dark backdrop) sends it back. -----
+    const watchBtn = intro.querySelector<HTMLButtonElement>("[data-intro-watch]");
+    const media = intro.querySelector<HTMLElement>("[data-intro-media]");
+    const card = intro.querySelector<HTMLElement>("[data-intro-card]");
+    const closeBtn = intro.querySelector<HTMLButtonElement>("[data-intro-close]");
+    const backdrop = intro.querySelector<HTMLElement>("[data-intro-backdrop]");
+    const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let theater = false;
+    let scrollPad = "";
+
+    // FLIP: measure where the card is, move it, then animate from the old spot to the new one.
+    const glide = (from: DOMRect, done?: () => void) => {
+      if (!card || reduceMotion()) {
+        done?.();
+        return;
+      }
+      const to = card.getBoundingClientRect();
+      const sx = from.width / to.width;
+      card.classList.remove("is-moving");
+      card.style.transformOrigin = "top left";
+      card.style.transform = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${sx})`;
+      void card.offsetWidth;
+      card.classList.add("is-moving");
+      card.style.transform = "";
+      const end = () => {
+        card.classList.remove("is-moving");
+        card.style.transformOrigin = "";
+        done?.();
+      };
+      card.addEventListener("transitionend", end, { once: true });
+      window.setTimeout(() => card.classList.contains("is-moving") && end(), 700);
+    };
+
+    const lockScroll = (lock: boolean) => {
+      const root = document.documentElement;
+      if (lock) {
+        const bar = window.innerWidth - root.clientWidth;
+        scrollPad = root.style.paddingRight;
+        if (bar > 0) root.style.paddingRight = `${bar}px`;
+        root.style.overflow = "hidden";
+      } else {
+        root.style.overflow = "";
+        root.style.paddingRight = scrollPad;
+      }
+    };
+
+    const openTheater = () => {
+      if (!card || !media || theater) return;
+      theater = true;
+      const from = card.getBoundingClientRect();
+      media.style.height = `${media.offsetHeight}px`; // hold the space so the page doesn't jump
+      lockScroll(true);
+      intro.classList.add("is-theater");
+      card.setAttribute("role", "dialog");
+      card.setAttribute("aria-modal", "true");
+      closeBtn?.removeAttribute("tabindex");
+      glide(from);
+      closeBtn?.focus({ preventScroll: true });
+    };
+
+    const closeTheater = () => {
+      if (!card || !media || !theater) return;
+      theater = false;
+      const from = card.getBoundingClientRect();
+      intro.classList.remove("is-theater");
+      card.removeAttribute("role");
+      card.removeAttribute("aria-modal");
+      closeBtn?.setAttribute("tabindex", "-1");
+      lockScroll(false);
+      glide(from, () => {
+        media.style.height = "";
+      });
+      watchBtn?.focus({ preventScroll: true });
+    };
+
+    watchBtn?.addEventListener("click", () => {
+      soundAllowed = true;
+      userMuted = false;
+      if (flipped) flipToFilm();
+      else {
+        video.currentTime = 0;
+        apply();
+      }
+      openTheater();
+    });
+    closeBtn?.addEventListener("click", closeTheater);
+    backdrop?.addEventListener("click", closeTheater);
+
+    document.addEventListener("keydown", (e) => {
+      if (!theater || !card) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeTheater();
+      } else if (e.key === "Tab") {
+        // Keep keyboard focus inside the film while it is open.
+        const items = Array.from(
+          card.querySelectorAll<HTMLElement>("button:not([tabindex='-1']), select, a[href]:not([tabindex='-1'])"),
+        ).filter((el) => el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
 
     // ----- Subtitles -----
     // The chosen language's track is loaded (mode "hidden") and its current cue drawn in .intro__subs.

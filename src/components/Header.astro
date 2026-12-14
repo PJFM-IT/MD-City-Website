@@ -78,7 +78,8 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     inset: 0 0 auto;
     z-index: 50;
     height: var(--header-h);
-    background: #f1e7cf;
+    /* beige blending into a soft sage green */
+    background: linear-gradient(100deg, #f1e7cf 0%, #e7e4c9 45%, #d3dec6 100%);
     border-bottom: 1px solid var(--color-line);
     transition:
       background 0.4s var(--ease-out),
@@ -155,7 +156,7 @@ import { navLinks as links, GIVING_URL } from "../data/site";
   .site-header.is-scrolled {
     height: calc(var(--header-h) - 0.9rem);
     /* Nearly solid instead of a frosted blur: a blur is redrawn on every scroll frame. */
-    background: rgba(241, 231, 207, 0.98);
+    background: linear-gradient(100deg, #f1e7cf 0%, #e7e4c9 45%, #d3dec6 100%);
     box-shadow: 0 6px 24px rgba(15, 36, 27, 0.12);
   }
 
