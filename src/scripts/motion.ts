@@ -96,3 +96,97 @@ export function parallax(selector = "[data-parallax]") {
   window.addEventListener("resize", update);
   update();
 }
+
+/**
+ * Stacking sections: every `<section>` directly inside `.stack-sections` stays pinned while the
+ * next one slides up over it (the pinning itself is `position: sticky` in global.css).
+ * A section taller than the screen is pinned only once its bottom reaches the bottom of the
+ * screen, so all of it can be read before it is covered. In-page links are scrolled to where a
+ * section starts, because the browser would otherwise jump to where a pinned section is drawn.
+ */
+export function stackSections(containerSelector = ".stack-sections") {
+  const container = document.querySelector<HTMLElement>(containerSelector);
+  if (!container) return;
+  const sections = Array.from(container.children).filter(
+    (el): el is HTMLElement => el instanceof HTMLElement && el.tagName === "SECTION",
+  );
+  if (!sections.length) return;
+
+  const update = () => {
+    const screen = window.innerHeight;
+    sections.forEach((s) => {
+      const height = s.offsetHeight;
+      s.style.setProperty("--stack-top", `${Math.min(0, screen - height)}px`);
+      // Shrink towards the middle of the part that is on screen while the section is pinned.
+      s.style.transformOrigin = `50% ${height > screen ? height - screen / 2 : height / 2}px`;
+    });
+    cover();
+  };
+
+  // While the next section slides over a pinned one, the pinned one dims (--stack-cover, used in
+  // global.css) and shrinks slightly. The transform is removed when nothing covers it, so it
+  // never changes how the section behaves otherwise.
+  const shrink = !prefersReducedMotion();
+  const cover = () => {
+    const screen = window.innerHeight;
+    sections.forEach((s, i) => {
+      const next = sections[i + 1];
+      const shown = Math.min(s.offsetHeight, screen);
+      const amount = next ? Math.min(1, Math.max(0, (shown - next.getBoundingClientRect().top) / shown)) : 0;
+      if (amount <= 0.001) {
+        s.style.removeProperty("--stack-cover");
+        s.style.transform = "";
+        return;
+      }
+      s.style.setProperty("--stack-cover", amount.toFixed(3));
+      s.style.transform = shrink ? `scale(${(1 - 0.05 * amount).toFixed(4)})` : "";
+    });
+  };
+  let queued = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        cover();
+      });
+    },
+    { passive: true },
+  );
+
+  update();
+  window.addEventListener("resize", update);
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(update);
+    sections.forEach((s) => observer.observe(s));
+  }
+
+  // Where a section starts on the page: the sections never overlap in the page's layout, only
+  // in how they are drawn, so it is the container's top plus the heights of the ones before it.
+  const startOf = (section: HTMLElement) => {
+    let top = container.getBoundingClientRect().top + window.scrollY;
+    for (const s of sections) {
+      if (s === section) break;
+      top += s.offsetHeight;
+    }
+    return top;
+  };
+
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href*='#']");
+    if (!link || link.origin !== location.origin || link.pathname !== location.pathname) return;
+    const id = decodeURIComponent(link.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    const section = target ? sections.find((s) => s.contains(target)) : undefined;
+    if (!target || !section) return;
+
+    event.preventDefault();
+    const inside = target.getBoundingClientRect().top - section.getBoundingClientRect().top;
+    const header = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    window.scrollTo({ top: Math.max(0, startOf(section) + inside - header) });
+    history.pushState(null, "", `#${id}`);
+  });
+}

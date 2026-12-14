@@ -20,7 +20,7 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     </nav>
 
     <div class="site-header__actions">
-      <a class="btn btn--solid giving-btn" href={GIVING_URL} target="_blank" rel="noopener">Giving</a>
+      <a class="btn btn--solid giving-btn" href={GIVING_URL}>Giving</a>
 
     <button
       class="nav-toggle"
@@ -61,10 +61,16 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     </ul>
   </nav>
 
-  <a class="btn btn--solid side-nav__giving" href={GIVING_URL} target="_blank" rel="noopener">Giving</a>
+  <a class="btn btn--solid side-nav__giving" href={GIVING_URL}>Giving</a>
 
   <p class="side-nav__note">Or simply scroll the page</p>
 </aside>
+
+<!-- Phones and tablets: a slim Give bar at the bottom once the opening film has been passed. -->
+<div class="give-bar theme-dark" data-give-bar aria-hidden="true" inert>
+  <p class="give-bar__text">Partner with the vision</p>
+  <a class="btn btn--solid give-bar__btn" href={GIVING_URL}>Give now</a>
+</div>
 
 <style>
   .site-header {
@@ -77,7 +83,74 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     transition:
       background 0.4s var(--ease-out),
       box-shadow 0.4s var(--ease-out),
-      height 0.4s var(--ease-out);
+      height 0.4s var(--ease-out),
+      transform 0.45s var(--ease-out);
+  }
+
+  /* Out of the way while scrolling down; back as soon as the visitor scrolls up. */
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+    box-shadow: none;
+  }
+
+  .give-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 45;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem max(1.25rem, env(safe-area-inset-right)) calc(0.7rem + env(safe-area-inset-bottom))
+      max(1.25rem, env(safe-area-inset-left));
+    border-top: 1px solid var(--color-line);
+    background: rgba(12, 14, 18, 0.94);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 -10px 30px rgba(5, 6, 8, 0.3);
+    transform: translateY(110%);
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .give-bar.is-shown {
+    transform: translateY(0);
+  }
+
+  .give-bar__text {
+    margin: 0;
+    color: var(--color-gold);
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .give-bar__btn {
+    flex-shrink: 0;
+    min-height: 2.75rem;
+    padding-inline: 1.6rem;
+  }
+
+  @media (max-width: 1100px) {
+    .give-bar {
+      display: flex;
+    }
+  }
+
+  /* Very narrow phones: the button alone, full width. */
+  @media (max-width: 360px) {
+    .give-bar__text {
+      display: none;
+    }
+
+    .give-bar__btn {
+      flex: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .give-bar {
+      transition: none;
+    }
   }
 
   .site-header.is-scrolled {
@@ -364,16 +437,57 @@ import { navLinks as links, GIVING_URL } from "../data/site";
   import { trackActiveSection } from "../scripts/motion";
 
   const header = document.querySelector("[data-header]");
-  const onScroll = () => header?.classList.toggle("is-scrolled", window.scrollY > 40);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
-  trackActiveSection("[data-nav-link]");
-
   const toggle = document.querySelector("[data-nav-toggle]");
   const closeBtn = document.querySelector("[data-nav-close]");
   const nav = document.querySelector("[data-nav]");
   const backdrop = document.querySelector("[data-nav-backdrop]");
+  const giveBar = document.querySelector("[data-give-bar]");
+  const navOpen = () => nav?.classList.contains("is-open") ?? false;
+
+  // Header: smaller once scrolled; hidden while scrolling down, shown again on any scroll up.
+  let lastY = window.scrollY;
+  const onScroll = () => {
+    const y = window.scrollY;
+    header?.classList.toggle("is-scrolled", y > 40);
+    if (y < 120 || navOpen()) header?.classList.remove("is-hidden");
+    else if (Math.abs(y - lastY) > 8) header?.classList.toggle("is-hidden", y > lastY);
+    if (Math.abs(y - lastY) > 8 || y < 120) lastY = y;
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  // Keyboard users tabbing into the header always see it.
+  header?.addEventListener("focusin", () => header.classList.remove("is-hidden"));
+
+  // Give bar (phones and tablets): shown after the opening film, hidden over the footer and
+  // while the menu is open.
+  let pastFilm = false;
+  let footerInView = false;
+  const syncGiveBar = () => {
+    const show = pastFilm && !footerInView && !navOpen();
+    giveBar?.classList.toggle("is-shown", show);
+    giveBar?.setAttribute("aria-hidden", String(!show));
+    giveBar?.toggleAttribute("inert", !show);
+  };
+  const film = document.getElementById("watch");
+  const footer = document.querySelector(".site-footer");
+  if ("IntersectionObserver" in window) {
+    if (film) {
+      new IntersectionObserver(([entry]) => {
+        pastFilm = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        syncGiveBar();
+      }).observe(film);
+    } else {
+      pastFilm = true;
+    }
+    if (footer) {
+      new IntersectionObserver(([entry]) => {
+        footerInView = entry.isIntersecting;
+        syncGiveBar();
+      }).observe(footer);
+    }
+  }
+
+  trackActiveSection("[data-nav-link]");
 
   const setOpen = (open) => {
     nav?.classList.toggle("is-open", open);
@@ -382,6 +496,8 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     nav?.setAttribute("aria-hidden", String(!open));
     toggle?.setAttribute("aria-expanded", String(open));
     document.body.style.overflow = open ? "hidden" : "";
+    if (open) header?.classList.remove("is-hidden");
+    syncGiveBar();
   };
 
   toggle?.addEventListener("click", () => {

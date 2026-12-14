@@ -540,3 +540,44 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .modal[open] { animation: none; }
 }
+
+/* Stacking sections (home page): each section stays pinned while the next one slides up over it.
+   --stack-top is set by stackSections() in src/scripts/motion.ts so tall sections pin only once
+   their bottom is on screen. Every section needs a solid background to cover the one below. */
+/* Stronger than each section's own `position: relative` (scoped styles are class + attribute). */
+main.stack-sections > section[id] {
+  position: sticky;
+  top: var(--stack-top, 0px);
+  isolation: isolate;
+}
+
+/* Fallback only (no weight): sections that set their own background keep it. */
+:where(.stack-sections > section) {
+  background-color: var(--color-charcoal);
+}
+
+/* Each section after the first arrives like a card: rounded top corners and a soft shadow. */
+main.stack-sections > section[id] + section {
+  --stack-radius: clamp(14px, 2.4vw, 28px);
+  border-radius: var(--stack-radius) var(--stack-radius) 0 0;
+  box-shadow: 0 -18px 40px rgba(5, 6, 8, 0.28);
+  overflow: clip;
+}
+
+/* The section being covered dims as the next one slides over it (--stack-cover: 0 to 1). */
+main.stack-sections > section[id]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: #050608;
+  opacity: calc(var(--stack-cover, 0) * 0.55);
+  pointer-events: none;
+}
+
+/* Contact and the footer scroll normally, over the last pinned section. */
+main.stack-sections > section.contact[id],
+main.stack-sections ~ footer.site-footer {
+  position: relative;
+  isolation: isolate;
+}
