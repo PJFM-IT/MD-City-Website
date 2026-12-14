@@ -1,42 +1,42 @@
 /*
- * Colours. Plain sections have a soft beige background with charcoal text; anything with text
- * over a photo or 3D scene (and the header, footer and photo viewer) adds `.theme-dark` and keeps
- * the original dark look. Names come from the original dark design:
+ * Colours. Plain sections take the warm dusk of the opening 3D scene: a soft plum-brown
+ * background with ivory text and gold details. Anything with text over a photo or 3D scene (and
+ * the footer and photo viewer) adds `.theme-dark` for the deeper look. Names come from the original dark design:
  * --color-charcoal = background, --color-white = main text, --color-on-gold = text on gold.
  */
 :root {
-  --color-charcoal: #efe4c9;
-  --color-charcoal-soft: #e6d8b9;
-  --color-charcoal-mid: #dccaa6;
-  --color-surface: #f8f0dc;
-  --color-stone: #5c564c;
-  --color-stone-soft: #45403a;
-  --color-gold: #8a6424;
-  --color-gold-bright: #6f4f1a;
-  --color-gold-dim: #b99a62;
-  --color-on-gold: #13251b;
+  --color-charcoal: #45343a;
+  --color-charcoal-soft: #4f3d42;
+  --color-charcoal-mid: #5b484c;
+  --color-surface: #523f44;
+  --color-stone: #c9b6a2;
+  --color-stone-soft: #e0d0bc;
+  --color-gold: #d4ad68;
+  --color-gold-bright: #e8c784;
+  --color-gold-dim: #9c7c4c;
+  --color-on-gold: #2a1f25;
   --color-gold-fill: #e88b3c; /* buttons: warm orange with deep green text, both themes; details are gold */
   --color-fill-hover: #f29d55;
-  --color-white: #0f241b;
-  --color-muted: rgba(15, 36, 27, 0.74);
-  --color-line: rgba(140, 100, 36, 0.25);
-  --color-error: #a3261c;
-  --color-overlay: 239, 228, 201;
-  color-scheme: light;
+  --color-white: #f3ead6;
+  --color-muted: rgba(243, 234, 214, 0.76);
+  --color-line: rgba(212, 173, 104, 0.24);
+  --color-error: #f0a8a0;
+  --color-overlay: 30, 22, 26;
+  color-scheme: dark;
 }
 
 .theme-dark,
 .modal {
-  --color-charcoal: #0f241b;
-  --color-charcoal-soft: #163024;
-  --color-charcoal-mid: #1d3a2c;
-  --color-surface: #163024;
+  --color-charcoal: #2a1f25;
+  --color-charcoal-soft: #34282e;
+  --color-charcoal-mid: #44363b;
+  --color-surface: #34282e;
   --color-stone: #b8a78e;
   --color-stone-soft: #d6c8b4;
   --color-gold: #c9a45c;
   --color-gold-bright: #e4c57a;
   --color-gold-dim: #8f7340;
-  --color-on-gold: #13251b;
+  --color-on-gold: #2a1f25;
   --color-white: #f3ead6;
   --color-muted: rgba(243, 234, 214, 0.74);
   --color-line: rgba(201, 164, 92, 0.22);
@@ -383,7 +383,7 @@ p {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #0f241b; /* the illustrated scenes are painted for a dark backdrop */
+  background: #2a1f25; /* the illustrated scenes are painted for a dark backdrop */
 }
 
 .scene__svg {
@@ -571,7 +571,7 @@ main.stack-sections > section[id]::after {
   position: absolute;
   inset: 0;
   z-index: 40;
-  background: #08140e;
+  background: #120d10;
   opacity: calc(var(--stack-cover, 0) * 0.55);
   pointer-events: none;
 }
