@@ -575,6 +575,15 @@ main.stack-sections > section[id]::after {
   pointer-events: none;
 }
 
+/* Only while covered: moved by the graphics card as one layer instead of being redrawn. */
+main.stack-sections > section.is-covered {
+  will-change: transform;
+}
+
+main.stack-sections > section.is-covered::after {
+  will-change: opacity;
+}
+
 /* Contact and the footer scroll normally, over the last pinned section. */
 main.stack-sections > section.contact[id],
 main.stack-sections ~ footer.site-footer {

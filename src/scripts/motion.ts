@@ -112,34 +112,72 @@ export function stackSections(containerSelector = ".stack-sections") {
   );
   if (!sections.length) return;
 
+  // Layout is measured only when it changes (load, resize), never while scrolling: where each
+  // section starts, its height, and whether it pins.
+  let heights: number[] = [];
+  let starts: number[] = [];
+  let pins: boolean[] = [];
+  let pageTop = 0;
+  let total = 0;
+  let screen = window.innerHeight;
   const update = () => {
-    const screen = window.innerHeight;
-    sections.forEach((s) => {
-      const height = s.offsetHeight;
+    screen = window.innerHeight;
+    heights = sections.map((s) => s.offsetHeight);
+    pins = sections.map((s) => getComputedStyle(s).position === "sticky");
+    pageTop = container.getBoundingClientRect().top + window.scrollY;
+    let at = 0;
+    starts = heights.map((h) => {
+      const start = at;
+      at += h;
+      return start;
+    });
+    total = at;
+    sections.forEach((s, i) => {
+      const height = heights[i];
       s.style.setProperty("--stack-top", `${Math.min(0, screen - height)}px`);
       // Shrink towards the middle of the part that is on screen while the section is pinned.
       s.style.transformOrigin = `50% ${height > screen ? height - screen / 2 : height / 2}px`;
     });
+    applied.fill(-1);
     cover();
   };
 
+  // Where a section's top is on screen right now, worked out from the layout (not measured, so
+  // the shrink and slide below never feed back into it): a pinned section stops at its
+  // --stack-top and is carried off only when the end of the stack reaches it.
+  const topOnScreen = (i: number, y: number) => {
+    const natural = pageTop + starts[i] - y;
+    if (!pins[i]) return natural;
+    const pinned = Math.max(Math.min(0, screen - heights[i]), natural);
+    return Math.min(pinned, pageTop + total - y - heights[i]);
+  };
+
   // While the next section slides over a pinned one, the pinned one dims (--stack-cover, used in
-  // global.css) and shrinks slightly. The transform is removed when nothing covers it, so it
-  // never changes how the section behaves otherwise.
+  // global.css) and shrinks slightly; a covered section is moved as a ready-made layer
+  // (.is-covered: will-change) instead of being redrawn.
   const shrink = !prefersReducedMotion();
+  const applied: number[] = sections.map(() => -1);
   const cover = () => {
-    const screen = window.innerHeight;
+    const y = window.scrollY;
     sections.forEach((s, i) => {
-      const next = sections[i + 1];
-      const shown = Math.min(s.offsetHeight, screen);
-      const amount = next ? Math.min(1, Math.max(0, (shown - next.getBoundingClientRect().top) / shown)) : 0;
-      if (amount <= 0.001) {
+      const shown = Math.min(heights[i], screen);
+      const raw = i < sections.length - 1 && shown > 0 ? (shown - topOnScreen(i + 1, y)) / shown : 0;
+      const amount = raw <= 0.001 ? 0 : raw >= 0.999 ? 1 : Math.round(raw * 200) / 200;
+      if (amount === applied[i]) return;
+      applied[i] = amount;
+      if (amount === 0) {
+        s.classList.remove("is-covered");
         s.style.removeProperty("--stack-cover");
         s.style.transform = "";
         return;
       }
-      s.style.setProperty("--stack-cover", amount.toFixed(3));
-      s.style.transform = shrink ? `scale(${(1 - 0.05 * amount).toFixed(4)})` : "";
+      s.classList.add("is-covered");
+      s.style.setProperty("--stack-cover", String(amount));
+      // Completely covered: move it out of the screen (it cannot be seen anyway). The browser
+      // still counts a pinned section as on screen even when another covers it, so without this
+      // the film keeps playing, the 3D views keep drawing and the hero never starts its 3D city.
+      if (amount === 1) s.style.transform = `translate3d(0, ${-2 * screen}px, 0)`;
+      else s.style.transform = shrink ? `scale(${(1 - 0.05 * amount).toFixed(4)})` : "";
     });
   };
   let queued = false;
@@ -189,4 +227,34 @@ export function stackSections(containerSelector = ".stack-sections") {
     window.scrollTo({ top: Math.max(0, startOf(section) + inside - header) });
     history.pushState(null, "", `#${id}`);
   });
+}
+
+/**
+ * Section background images are lazy (loaded only when nearly on screen), which leaves a dark
+ * section for a moment when someone scrolls quickly or has a slow connection. Once the page has
+ * finished loading, fetch them one after another in the background so they are ready in time.
+ */
+export function warmSectionImages(selector = ".band__media img[loading='lazy']") {
+  const images = Array.from(document.querySelectorAll<HTMLImageElement>(selector));
+  if (!images.length) return;
+  // Respect "data saver" on phones.
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (connection?.saveData) return;
+
+  const start = () => {
+    let i = 0;
+    const next = () => {
+      const img = images[i++];
+      if (!img) return;
+      if (img.complete) return next();
+      img.addEventListener("load", next, { once: true });
+      img.addEventListener("error", next, { once: true });
+      img.loading = "eager";
+    };
+    next();
+  };
+  const whenIdle = (fn: () => void) =>
+    "requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1200);
+  if (document.readyState === "complete") whenIdle(start);
+  else window.addEventListener("load", () => whenIdle(start), { once: true });
 }

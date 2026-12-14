@@ -62,11 +62,12 @@ const canonical = "https://miracle-domecity.com";
   <body>
     <slot />
     <script>
-      import { parallax, stackSections } from "../scripts/motion";
+      import { parallax, stackSections, warmSectionImages } from "../scripts/motion";
       import { initScenes } from "../scripts/scenes";
 
       parallax();
       stackSections();
+      warmSectionImages();
       initScenes();
 
       const reveal = () => {

@@ -104,8 +104,7 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     padding: 0.7rem max(1.25rem, env(safe-area-inset-right)) calc(0.7rem + env(safe-area-inset-bottom))
       max(1.25rem, env(safe-area-inset-left));
     border-top: 1px solid var(--color-line);
-    background: rgba(12, 14, 18, 0.94);
-    backdrop-filter: blur(12px);
+    background: rgba(12, 14, 18, 0.98);
     box-shadow: 0 -10px 30px rgba(5, 6, 8, 0.3);
     transform: translateY(110%);
     transition: transform 0.45s var(--ease-out);
@@ -155,8 +154,8 @@ import { navLinks as links, GIVING_URL } from "../data/site";
 
   .site-header.is-scrolled {
     height: calc(var(--header-h) - 0.9rem);
-    background: rgba(247, 244, 238, 0.94);
-    backdrop-filter: blur(12px);
+    /* Nearly solid instead of a frosted blur: a blur is redrawn on every scroll frame. */
+    background: rgba(247, 244, 238, 0.98);
     box-shadow: 0 6px 24px rgba(12, 14, 18, 0.12);
   }
 
@@ -446,14 +445,25 @@ import { navLinks as links, GIVING_URL } from "../data/site";
 
   // Header: smaller once scrolled; hidden while scrolling down, shown again on any scroll up.
   let lastY = window.scrollY;
+  let queued = false;
   const onScroll = () => {
+    queued = false;
     const y = window.scrollY;
     header?.classList.toggle("is-scrolled", y > 40);
     if (y < 120 || navOpen()) header?.classList.remove("is-hidden");
     else if (Math.abs(y - lastY) > 8) header?.classList.toggle("is-hidden", y > lastY);
     if (Math.abs(y - lastY) > 8 || y < 120) lastY = y;
   };
-  window.addEventListener("scroll", onScroll, { passive: true });
+  // At most once per frame.
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(onScroll);
+    },
+    { passive: true },
+  );
   onScroll();
   // Keyboard users tabbing into the header always see it.
   header?.addEventListener("focusin", () => header.classList.remove("is-hidden"));
