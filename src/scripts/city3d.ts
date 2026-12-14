@@ -29,7 +29,7 @@ import { MAP_MODEST } from "../data/site";
 // build (builds run one at a time, see createCity3D) and while that city animates.
 let MODEST = false;
 const TILE = { x: 25, z: -38, half: 235, depth: 18, edge: 14 };
-const BACKGROUND = 0x1f3346; // plain slate-navy backdrop behind the tile
+const BACKGROUND = 0x0f241b; // plain deep forest-green backdrop behind the tile
 /** Distance inside the tile's edge (negative = outside the tile). */
 const tileInset = (x: number, z: number) => TILE.half - Math.max(Math.abs(x - TILE.x), Math.abs(z - TILE.z));
 

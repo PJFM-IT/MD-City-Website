@@ -55,7 +55,12 @@ const social = [
 
 <style>
   .site-footer {
-    background: #080a0d;
+    /* deepest forest green, with gold details */
+    background: #0b1d15;
+    --color-muted: rgba(243, 234, 214, 0.78);
+    --color-stone: rgba(243, 234, 214, 0.6);
+    --color-line: rgba(243, 234, 214, 0.18);
+    --color-gold-bright: #e4c57a;
     padding-block: 2rem 1.25rem;
   }
 
@@ -78,7 +83,7 @@ const social = [
   .site-footer__nav li + li::before {
     content: "|";
     margin-inline: 0.75rem;
-    color: var(--color-gold-dim);
+    color: rgba(201, 164, 92, 0.5);
   }
 
   .site-footer__nav a {
@@ -131,7 +136,7 @@ const social = [
   .site-footer__legal {
     margin-top: 1.5rem;
     padding-top: 1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid rgba(243, 234, 214, 0.12);
     font-size: 0.66rem;
   }
 
