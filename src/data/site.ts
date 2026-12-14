@@ -46,6 +46,51 @@ export const footerLinks = [
 ];
 
 /**
+ * "Voices from the Dome": what people who attended the Miracle Dome say.
+ * SAMPLE TEXT ONLY: replace every entry with real words from real attendees (with their
+ * permission) before the site goes live. `name` can be a full name, first name, or a description
+ * such as "A partner from Negombo"; `detail` is a short line under it (place, event or year).
+ */
+export const testimonials: { quote: string; name: string; detail: string }[] = [
+  {
+    quote:
+      "The moment I walked into the Miracle Dome I felt the presence of God. I came carrying a heavy burden and I left with peace and a new hope for my family.",
+    name: "A partner from Negombo",
+    detail: "Attended a Sunday service",
+  },
+  {
+    quote:
+      "I have never seen so many people worshipping together in one place. Thousands of voices as one. It strengthened my faith like nothing before.",
+    name: "A first-time visitor from Kandy",
+    detail: "Attended a crusade night",
+  },
+  {
+    quote:
+      "We travelled a long way with our children. The welcome, the order and the care of the team made us feel at home from the very first step.",
+    name: "A family from Jaffna",
+    detail: "Attended with their family",
+  },
+  {
+    quote:
+      "Giving towards Miracle Dome City was one of the proudest moments of my life. I know I am part of something that will bless generations.",
+    name: "A partner from Colombo",
+    detail: "Gave on the historic day of giving",
+  },
+  {
+    quote:
+      "The word I received that night changed the direction of my life. I came back again and again, and each time I left encouraged.",
+    name: "A young professional from Gampaha",
+    detail: "Attends regularly",
+  },
+  {
+    quote:
+      "Seeing the land and hearing the vision, I could already picture the city. It is more than a building; it is a place of hope for the nations.",
+    name: "A visitor from overseas",
+    detail: "Visited the Miracle Dome",
+  },
+];
+
+/**
  * Optional architect's 3D model (.glb) for the Explore map, e.g. "/models/miracle-dome-city.glb".
  * Empty = the built-in stylised city. If you set this, update each hotspot's `anchor` to match the model.
  */
@@ -223,10 +268,11 @@ export interface GalleryItem {
 // Lead: the ministry's own "Partner Give" photo; the rest are services at the Miracle Dome.
 export const givingGallery: GalleryItem[] = [
   { src: "/images/photos/partners-giving.webp", alt: "Partners giving towards the vision", scene: "queue" },
-  { src: "/images/photos/dome-service.webp", alt: "A full Miracle Dome during a service", scene: "giving" },
-  { src: "/images/photos/dome-worship.webp", alt: "Worship at the Miracle Dome", scene: "greeting" },
-  { src: "/images/photos/dome-congregation-wide.webp", alt: "The Miracle Dome congregation", scene: "hall" },
-  { src: "/images/photos/dome-service-wide.webp", alt: "The Miracle Dome filled to capacity", scene: "worship" },
+  // The client's own photos from the day of giving (not the Dome interior shots).
+  { src: "/images/photos/giving-moment-18.webp", alt: "Praying over the partners in the tent", scene: "giving" },
+  { src: "/images/photos/giving-moment-02.webp", alt: "Laying hands on a partner in prayer", scene: "greeting" },
+  { src: "/images/photos/giving-moment-24.webp", alt: "Praying over partners with the team", scene: "hall" },
+  { src: "/images/photos/giving-moment-29.webp", alt: "Partners praying with open hands", scene: "worship" },
 ];
 
 // Opened by "View gallery" on the day of giving; the on-page collage keeps `givingGallery`.

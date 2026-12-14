@@ -1,0 +1,364 @@
+---
+import { testimonials } from "../../data/site";
+
+/** Bubbles on screen at once (the script drops to 2 on smaller screens via CSS hiding the third). */
+const SLOTS = 3;
+const first = testimonials.slice(0, SLOTS);
+const sparks = Array.from({ length: 8 }, (_, i) => i * 45);
+---
+
+<section class="testimonies band" id="testimonies" aria-labelledby="testimonies-title">
+  <div class="testimonies__inner container-wide">
+    <header class="testimonies__head reveal">
+      <h2 class="section-title" id="testimonies-title">Voices from the Dome</h2>
+    </header>
+
+    <div class="testimonies__stage reveal">
+      {
+        first.map((item, i) => (
+          <div class={`bubble-slot bubble-slot--${i + 1}`}>
+            <figure class="bubble" tabindex="0">
+              <span class="bubble__mark" aria-hidden="true">“</span>
+              <blockquote>
+                <p class="bubble__quote">{item.quote}</p>
+              </blockquote>
+              <figcaption>
+                <span class="bubble__name">{item.name}</span>
+                <span class="bubble__detail">{item.detail}</span>
+              </figcaption>
+            </figure>
+            <span class="bubble-slot__ring" aria-hidden="true"></span>
+            {sparks.map((angle) => <span class="bubble-slot__spark" style={`--a: ${angle}deg`} aria-hidden="true" />)}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <script type="application/json" id="testimonies-data" set:html={JSON.stringify(testimonials)} />
+</section>
+
+<style>
+  .testimonies {
+    padding-block: var(--space-2xl);
+    background:
+      radial-gradient(ellipse at 85% 0%, rgba(140, 100, 36, 0.1), transparent 55%),
+      radial-gradient(ellipse at 10% 100%, rgba(31, 77, 58, 0.07), transparent 55%),
+      var(--color-charcoal);
+    overflow: hidden;
+  }
+
+  .testimonies__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .testimonies__head .section-title {
+    max-width: none;
+  }
+
+  /* Stage: bubbles sit in columns at staggered heights so they never overlap */
+  .testimonies__stage {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1rem, 2.5vw, 2.25rem);
+    align-items: start;
+    padding-block: 0.5rem 2.5rem;
+  }
+
+  .bubble-slot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    animation: bubble-float 7s ease-in-out infinite;
+  }
+
+  .bubble-slot--1 { margin-top: 0; animation-duration: 7s; }
+  .bubble-slot--2 { margin-top: 3.5rem; animation-duration: 8.5s; animation-delay: -2s; }
+  .bubble-slot--3 { margin-top: 1.25rem; animation-duration: 7.8s; animation-delay: -4s; }
+
+  .testimonies.is-still .bubble-slot {
+    animation-play-state: paused;
+  }
+
+  @keyframes bubble-float {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -12px, 0); }
+  }
+
+  /* The bubble itself: a round, glossy soap-bubble with a gold rim */
+  .bubble {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, var(--size, 22rem));
+    aspect-ratio: 1;
+    margin: 0;
+    padding: 15%;
+    border: 1px solid rgba(140, 100, 36, 0.45);
+    border-radius: 50%;
+    text-align: center;
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.95) 0 6%, rgba(255, 255, 255, 0) 16%),
+      radial-gradient(circle at 70% 82%, rgba(201, 164, 92, 0.22), rgba(201, 164, 92, 0) 40%),
+      radial-gradient(circle at 50% 45%, rgba(251, 246, 234, 0.96) 55%, rgba(236, 222, 190, 0.92) 100%);
+    box-shadow:
+      inset 0 0 0 6px rgba(255, 255, 255, 0.35),
+      inset -14px -18px 40px rgba(140, 100, 36, 0.12),
+      0 26px 50px -30px rgba(60, 40, 15, 0.5);
+    outline: none;
+  }
+
+  /* Second, softer shine on the rim */
+  .bubble::before {
+    content: "";
+    position: absolute;
+    top: 9%;
+    right: 16%;
+    width: 18%;
+    height: 7%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    transform: rotate(35deg);
+    filter: blur(1px);
+    pointer-events: none;
+  }
+
+  .bubble:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--color-gold),
+      inset -14px -18px 40px rgba(140, 100, 36, 0.12),
+      0 26px 50px -30px rgba(60, 40, 15, 0.5);
+  }
+
+  .bubble-slot--1 { --size: 22rem; }
+  .bubble-slot--2 { --size: 20.5rem; }
+  .bubble-slot--3 { --size: 21.5rem; }
+
+  .bubble__mark {
+    display: block;
+    height: 1.7rem;
+    color: var(--color-gold);
+    font-family: var(--font-serif);
+    font-size: 3rem;
+    line-height: 1;
+  }
+
+  .bubble blockquote {
+    margin: 0.2rem 0 0.9rem;
+  }
+
+  .bubble__quote {
+    color: var(--color-white);
+    font-family: var(--font-serif);
+    font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+    font-style: italic;
+    line-height: 1.42;
+  }
+
+  .bubble figcaption {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+  }
+
+  .bubble figcaption::before {
+    content: "";
+    width: 2.2rem;
+    height: 1px;
+    margin-bottom: 0.55rem;
+    background: var(--color-gold-dim);
+  }
+
+  .bubble__name {
+    color: var(--color-white);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .bubble__detail {
+    color: var(--color-stone);
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Pop: the bubble swells and bursts, a gold ring and sparks fly out */
+  .bubble-slot.is-popping .bubble {
+    animation: bubble-pop 0.5s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+  }
+
+  .bubble-slot.is-appearing .bubble {
+    animation: bubble-appear 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  }
+
+  @keyframes bubble-pop {
+    0% { transform: scale(1); opacity: 1; }
+    35% { transform: scale(1.06); opacity: 1; }
+    100% { transform: scale(0.15); opacity: 0; }
+  }
+
+  @keyframes bubble-appear {
+    0% { transform: scale(0.25) translateY(20px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .bubble-slot__ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10rem;
+    height: 10rem;
+    margin: -5rem 0 0 -5rem;
+    border: 2px solid var(--color-gold);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .bubble-slot__spark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: var(--color-gold);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .bubble-slot.is-popping .bubble-slot__ring {
+    animation: ring-burst 0.6s 0.25s ease-out;
+  }
+
+  .bubble-slot.is-popping .bubble-slot__spark {
+    animation: spark-fly 0.65s 0.25s ease-out;
+  }
+
+  @keyframes ring-burst {
+    0% { transform: scale(0.3); opacity: 0.9; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+
+  @keyframes spark-fly {
+    0% { transform: rotate(var(--a)) translateX(0) scale(1); opacity: 1; }
+    100% { transform: rotate(var(--a)) translateX(9rem) scale(0.3); opacity: 0; }
+  }
+
+  /* Tablets: two bubbles */
+  @media (max-width: 1000px) {
+    .testimonies__stage { grid-template-columns: repeat(2, 1fr); }
+    .bubble-slot--3 { display: none; }
+  }
+
+  /* Phones: two bubbles stacked, nudged left and right */
+  @media (max-width: 640px) {
+    .testimonies__head { flex-direction: column; align-items: flex-start; }
+    .testimonies__stage { grid-template-columns: 1fr; gap: 0; }
+    .bubble-slot { --size: 20rem; }
+    .bubble-slot--1 { justify-items: start; }
+    .bubble-slot--2 { justify-items: end; margin-top: 1.25rem; }
+    .bubble { width: min(92%, var(--size)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bubble-slot { animation: none; }
+    .bubble-slot.is-popping .bubble { animation: bubble-fade-out 0.4s forwards; }
+    .bubble-slot.is-appearing .bubble { animation: bubble-fade-in 0.4s both; }
+    .bubble-slot.is-popping .bubble-slot__ring,
+    .bubble-slot.is-popping .bubble-slot__spark { animation: none; }
+
+    @keyframes bubble-fade-out { to { opacity: 0; } }
+    @keyframes bubble-fade-in { from { opacity: 0; } }
+  }
+</style>
+
+<script>
+  type Testimony = { quote: string; name: string; detail: string };
+
+  const section = document.querySelector<HTMLElement>("#testimonies");
+  const data = document.querySelector("#testimonies-data")?.textContent;
+  const items: Testimony[] = data ? JSON.parse(data) : [];
+
+  if (section && items.length > 1) {
+    const slots = [...section.querySelectorAll<HTMLElement>(".bubble-slot")];
+
+    const INTERVAL = 4500; // one bubble pops every 4.5 s, so each stays ~9-14 s
+    const POP = 500;
+
+    // Which testimony each slot shows; the next one to bring in.
+    const showing = slots.map((_, i) => i % items.length);
+    let next = slots.length % items.length;
+    let turn = 0;
+
+    let onScreen = false;
+    let hovering = false;
+    let timer = 0;
+
+    const visibleSlots = () => slots.filter((slot) => slot.offsetParent !== null);
+
+    const fill = (slot: HTMLElement, item: Testimony) => {
+      slot.querySelector(".bubble__quote")!.textContent = item.quote;
+      slot.querySelector(".bubble__name")!.textContent = item.name;
+      slot.querySelector(".bubble__detail")!.textContent = item.detail;
+    };
+
+    const popOne = () => {
+      const live = visibleSlots();
+      if (!live.length) return;
+      const slot = live[turn % live.length];
+      turn += 1;
+      const index = slots.indexOf(slot);
+
+      // Next testimony that is not already on screen.
+      const onShow = new Set(live.map((s) => showing[slots.indexOf(s)]));
+      let guard = items.length;
+      while (onShow.has(next) && guard-- > 0) next = (next + 1) % items.length;
+
+      slot.classList.remove("is-appearing");
+      slot.classList.add("is-popping");
+      window.setTimeout(() => {
+        showing[index] = next;
+        fill(slot, items[next]);
+        next = (next + 1) % items.length;
+        slot.classList.remove("is-popping");
+        void slot.offsetWidth; // restart the appear animation
+        slot.classList.add("is-appearing");
+      }, POP);
+    };
+
+    const running = () => onScreen && !hovering && !document.hidden;
+
+    const sync = () => {
+      section.classList.toggle("is-still", !running());
+      if (running() && !timer) {
+        timer = window.setInterval(popOne, INTERVAL);
+      } else if (!running() && timer) {
+        window.clearInterval(timer);
+        timer = 0;
+      }
+    };
+
+    new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        sync();
+      },
+      { threshold: 0.25 },
+    ).observe(section.querySelector(".testimonies__stage")!);
+
+    const stage = section.querySelector<HTMLElement>(".testimonies__stage")!;
+    stage.addEventListener("pointerenter", () => { hovering = true; sync(); });
+    stage.addEventListener("pointerleave", () => { hovering = false; sync(); });
+    stage.addEventListener("focusin", () => { hovering = true; sync(); });
+    stage.addEventListener("focusout", () => { hovering = false; sync(); });
+    document.addEventListener("visibilitychange", sync);
+
+  }
+</script>

@@ -16,13 +16,14 @@ const slides = [
   { ...givingMoments[2], kx: "-2%", ky: "1%", ko: "65% 45%" }, // praying over a partner
 ];
 
-// Photos the collage tiles rotate through: the four Dome photos shown first, then scenes from the
-// day of giving itself. (Every photo here needs a -960.webp copy alongside it.)
+// Photos the collage tiles rotate through: the four shown first, then more scenes from the day of
+// giving (none of them repeat the large slideshow). Every photo here needs a -960.webp copy alongside it.
 const tilePool = [
   ...collage.map((c) => c.src),
-  givingMoments[17].src, // partners lifting their hands
-  givingMoments[28].src, // the tent, full
-  givingMoments[14].src, // praying over the partners
+  givingMoments[14].src, // praying over partners in the tent
+  givingMoments[9].src, // praying for a partner with a walker
+  givingMoments[26].src, // ministering together with the team
+  givingMoments[4].src, // leading the partners in prayer
 ];
 ---
 
@@ -133,7 +134,7 @@ const tilePool = [
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: #0c0e12;
+    background: #0f241b;
   }
 
   .historic__slide {
@@ -295,7 +296,7 @@ const tilePool = [
     padding: 0;
     border: 0;
     overflow: hidden;
-    background: #0c0e12;
+    background: #0f241b;
     cursor: zoom-in;
   }
 
