@@ -26,7 +26,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
           prayer. Be one of the builders.
         </p>
         <div class="intro__actions">
-          <a class="btn btn--solid intro__give" href={GIVING_URL}>Give today</a>
+          <a class="btn btn--solid btn--give intro__give" href={GIVING_URL}>Give today</a>
           <button class="btn intro__watch" type="button" data-intro-watch>
             <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>
             Watch the story
@@ -149,16 +149,17 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     min-height: 100svh;
     padding-block: calc(var(--header-h) + clamp(1.5rem, 4vw, 3rem)) clamp(2.5rem, 6vw, 4.5rem);
     overflow: hidden;
-    /* Dusk over the city, as in the opening 3D scene: a dusky mauve sky, a warm sunset glow
-       behind the film, and deep plum-brown land below. */
-    --color-gold: #d4ad68;
-    --color-muted: rgba(243, 234, 214, 0.76);
+    /* Earthy cocoa-clay, like the rest of the site, with a warm sunset glow behind the film,
+       terracotta light from the top corner and deeper umber at the foot. */
+    --color-gold: #e6bf78;
+    --color-white: #f8efdf;
+    --color-muted: rgba(248, 239, 223, 0.8);
     background:
-      radial-gradient(ellipse 50% 45% at 72% 52%, rgba(240, 180, 112, 0.34), transparent 70%),
-      radial-gradient(ellipse 80% 22% at 60% 62%, rgba(232, 168, 98, 0.22), transparent 75%),
-      radial-gradient(ellipse 60% 50% at 95% 0%, rgba(122, 80, 104, 0.45), transparent 70%),
-      radial-gradient(ellipse 55% 45% at 0% 0%, rgba(107, 93, 72, 0.4), transparent 70%),
-      linear-gradient(180deg, #3a2c30 0%, #2c2026 48%, #1f171c 100%);
+      radial-gradient(ellipse 50% 45% at 72% 52%, rgba(240, 180, 112, 0.3), transparent 70%),
+      radial-gradient(ellipse 80% 22% at 60% 62%, rgba(232, 168, 98, 0.16), transparent 75%),
+      radial-gradient(ellipse 60% 50% at 95% 0%, rgba(214, 138, 78, 0.26), transparent 70%),
+      radial-gradient(ellipse 60% 55% at 0% 100%, rgba(38, 24, 15, 0.4), transparent 70%),
+      linear-gradient(180deg, #765641 0%, #6b4c38 50%, #5d412f 100%);
   }
 
   .intro__layout {
@@ -409,7 +410,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
       radial-gradient(ellipse 70% 60% at 50% 0%, rgba(241, 212, 136, 0.22), transparent 70%),
       linear-gradient(180deg, rgba(46, 32, 23, 0.8), rgba(46, 32, 23, 0.95)),
       url("/videos/intro-poster.jpg") center / cover no-repeat,
-      #120d10;
+      #140e0a;
     text-align: center;
   }
 
@@ -482,7 +483,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     inset: 0;
     z-index: 60;
     background:
-      radial-gradient(ellipse 70% 60% at 50% 50%, rgba(90, 64, 70, 0.35), transparent 75%),
+      radial-gradient(ellipse 70% 60% at 50% 50%, rgba(110, 80, 58, 0.35), transparent 75%),
       rgba(6, 14, 10, 0.94);
     opacity: 0;
     visibility: hidden;
@@ -520,7 +521,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
     padding: 0;
     border: 1px solid rgba(201, 164, 92, 0.6);
     border-radius: 50%;
-    background: rgba(42, 31, 37, 0.8);
+    background: rgba(51, 36, 27, 0.8);
     color: #f3ead6;
     cursor: pointer;
     opacity: 0;
@@ -723,7 +724,7 @@ import { INTRO_VIDEO_URL, SUBTITLE_LANGS, GIVING_URL } from "../data/site";
   }
 
   .intro__lang option {
-    color: #2a1f25;
+    color: #33241b;
     background: #f4f1ec;
   }
 

@@ -20,7 +20,7 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     </nav>
 
     <div class="site-header__actions">
-      <a class="btn btn--solid giving-btn" href={GIVING_URL}>Giving</a>
+      <a class="btn btn--solid btn--give giving-btn" href={GIVING_URL}>Giving</a>
 
     <button
       class="nav-toggle"
@@ -61,7 +61,7 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     </ul>
   </nav>
 
-  <a class="btn btn--solid side-nav__giving" href={GIVING_URL}>Giving</a>
+  <a class="btn btn--solid btn--give side-nav__giving" href={GIVING_URL}>Giving</a>
 
   <p class="side-nav__note">Or simply scroll the page</p>
 </aside>
@@ -69,7 +69,7 @@ import { navLinks as links, GIVING_URL } from "../data/site";
 <!-- Phones and tablets: a slim Give bar at the bottom once the opening film has been passed. -->
 <div class="give-bar theme-dark" data-give-bar aria-hidden="true" inert>
   <p class="give-bar__text">Partner with the vision</p>
-  <a class="btn btn--solid give-bar__btn" href={GIVING_URL}>Give now</a>
+  <a class="btn btn--solid btn--give give-bar__btn" href={GIVING_URL}>Give now</a>
 </div>
 
 <style>
@@ -90,12 +90,6 @@ import { navLinks as links, GIVING_URL } from "../data/site";
       transform 0.45s var(--ease-out);
   }
 
-  /* Out of the way while scrolling down; back as soon as the visitor scrolls up. */
-  .site-header.is-hidden {
-    transform: translateY(-100%);
-    box-shadow: none;
-  }
-
   .give-bar {
     position: fixed;
     inset: auto 0 0;
@@ -107,7 +101,7 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     padding: 0.7rem max(1.25rem, env(safe-area-inset-right)) calc(0.7rem + env(safe-area-inset-bottom))
       max(1.25rem, env(safe-area-inset-left));
     border-top: 1px solid var(--color-line);
-    background: rgba(42, 31, 37, 0.98);
+    background: rgba(51, 36, 27, 0.98);
     box-shadow: 0 -10px 30px rgba(39, 26, 18, 0.3);
     transform: translateY(110%);
     transition: transform 0.45s var(--ease-out);
@@ -326,7 +320,7 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     height: 100svh;
     padding: 1.4rem 1.5rem 1.75rem;
     border-left: 1px solid var(--color-line);
-    background: rgba(42, 31, 37, 0.97);
+    background: rgba(51, 36, 27, 0.97);
     transform: translateX(100%);
     transition: transform 0.4s var(--ease-out);
   }
@@ -448,8 +442,7 @@ import { navLinks as links, GIVING_URL } from "../data/site";
   const giveBar = document.querySelector("[data-give-bar]");
   const navOpen = () => nav?.classList.contains("is-open") ?? false;
 
-  // Header: smaller once scrolled; hidden while scrolling down, shown again on any scroll up.
-  let lastY = window.scrollY;
+  // Header: always in view; it only gets a little smaller once the page is scrolled.
   let queued = false;
   // What is under the header? Every section is dark now (dusk brown or deeper), so the header keeps
   // light text and the light logo; a section marked .theme-light would switch it to dark text.
@@ -467,9 +460,6 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     const y = window.scrollY;
     matchBackground();
     header?.classList.toggle("is-scrolled", y > 40);
-    if (y < 120 || navOpen()) header?.classList.remove("is-hidden");
-    else if (Math.abs(y - lastY) > 8) header?.classList.toggle("is-hidden", y > lastY);
-    if (Math.abs(y - lastY) > 8 || y < 120) lastY = y;
   };
   // At most once per frame.
   window.addEventListener(
@@ -484,8 +474,6 @@ import { navLinks as links, GIVING_URL } from "../data/site";
   onScroll();
   window.addEventListener("load", matchBackground);
   window.addEventListener("resize", matchBackground);
-  // Keyboard users tabbing into the header always see it.
-  header?.addEventListener("focusin", () => header.classList.remove("is-hidden"));
 
   // Give bar (phones and tablets): shown after the opening film, hidden over the footer and
   // while the menu is open.
@@ -525,7 +513,6 @@ import { navLinks as links, GIVING_URL } from "../data/site";
     nav?.setAttribute("aria-hidden", String(!open));
     toggle?.setAttribute("aria-expanded", String(open));
     document.body.style.overflow = open ? "hidden" : "";
-    if (open) header?.classList.remove("is-hidden");
     syncGiveBar();
   };
 

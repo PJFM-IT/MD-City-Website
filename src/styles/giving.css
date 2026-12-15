@@ -3,7 +3,7 @@
 .giving {
   display: flex;
   flex-direction: column;
-  background: var(--color-charcoal);
+  background: var(--earth-glow), var(--color-charcoal);
 }
 
 .giving-demo-bar {
@@ -149,10 +149,21 @@
   padding: 0.6rem 0.85rem;
   border: 1px solid var(--color-charcoal-mid);
   border-radius: 0.6rem;
-  background: #fff;
-  color: var(--color-white);
+  /* Fields stay light for easy reading, with dark earthy text. */
+  background: #fbf6ec;
+  color: #2b1d14;
   font: inherit;
   font-weight: 400;
+}
+
+.giving-form :is(input, textarea)::placeholder {
+  color: rgba(43, 29, 20, 0.55);
+  opacity: 1;
+}
+
+.giving-form select option {
+  background: #fff;
+  color: #2b1d14;
 }
 
 .giving-form textarea {
@@ -213,7 +224,8 @@
   padding: 0.5rem 1.1rem;
   border: 1px solid var(--color-gold-dim);
   border-radius: 999px;
-  background: #fff;
+  background: #fbf6ec;
+  color: #2b1d14;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
@@ -345,7 +357,7 @@
 
 .giving-status--no {
   background: #f6dedb;
-  color: var(--color-error);
+  color: #9b2a1e;
 }
 
 /* Auto-submit page while the browser is sent on to the bank */
