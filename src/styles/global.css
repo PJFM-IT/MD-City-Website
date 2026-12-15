@@ -1,42 +1,47 @@
 /*
- * Colours. Plain sections take the warm dusk of the opening 3D scene: a soft plum-brown
- * background with ivory text and gold details. Anything with text over a photo or 3D scene (and
- * the footer and photo viewer) adds `.theme-dark` for the deeper look. Names come from the original dark design:
+ * Colours. Earthy tones: plain sections are a warm cocoa-clay brown with ivory text and gold
+ * details, lit by a soft terracotta glow (--earth-glow). Anything with text over a photo or 3D
+ * scene (and the footer and photo viewer) adds `.theme-dark` for a deeper espresso.
+ * Names come from the original dark design:
  * --color-charcoal = background, --color-white = main text, --color-on-gold = text on gold.
  */
 :root {
-  --color-charcoal: #45343a;
-  --color-charcoal-soft: #4f3d42;
-  --color-charcoal-mid: #5b484c;
-  --color-surface: #523f44;
-  --color-stone: #c9b6a2;
-  --color-stone-soft: #e0d0bc;
-  --color-gold: #d4ad68;
-  --color-gold-bright: #e8c784;
-  --color-gold-dim: #9c7c4c;
-  --color-on-gold: #2a1f25;
+  --color-charcoal: #6b4c38;
+  --color-charcoal-soft: #765642;
+  --color-charcoal-mid: #866650;
+  --color-surface: #7b5b46;
+  --color-stone: #dcc8ae;
+  --color-stone-soft: #ecdcc6;
+  --color-gold: #e6bf78;
+  --color-gold-bright: #f2d28e;
+  --color-gold-dim: #a9875a;
+  --color-on-gold: #33241b;
   --color-gold-fill: #e88b3c; /* buttons: warm orange with deep green text, both themes; details are gold */
   --color-fill-hover: #f29d55;
-  --color-white: #f3ead6;
-  --color-muted: rgba(243, 234, 214, 0.76);
-  --color-line: rgba(212, 173, 104, 0.24);
-  --color-error: #f0a8a0;
-  --color-overlay: 30, 22, 26;
+  --color-white: #f8efdf;
+  --color-muted: rgba(248, 239, 223, 0.8);
+  --color-line: rgba(230, 191, 120, 0.28);
+  --color-error: #f6b8ae;
+  --color-overlay: 40, 28, 20;
+  /* Warmth across plain sections: terracotta light from the top corner, deeper umber below. */
+  --earth-glow:
+    radial-gradient(ellipse 70% 60% at 88% 0%, rgba(214, 138, 78, 0.2), transparent 70%),
+    radial-gradient(ellipse 60% 55% at 0% 100%, rgba(38, 24, 15, 0.38), transparent 70%);
   color-scheme: dark;
 }
 
 .theme-dark,
 .modal {
-  --color-charcoal: #2a1f25;
-  --color-charcoal-soft: #34282e;
-  --color-charcoal-mid: #44363b;
-  --color-surface: #34282e;
+  --color-charcoal: #33241b;
+  --color-charcoal-soft: #3e2c21;
+  --color-charcoal-mid: #4d382b;
+  --color-surface: #3e2c21;
   --color-stone: #b8a78e;
   --color-stone-soft: #d6c8b4;
   --color-gold: #c9a45c;
   --color-gold-bright: #e4c57a;
   --color-gold-dim: #8f7340;
-  --color-on-gold: #2a1f25;
+  --color-on-gold: #33241b;
   --color-white: #f3ead6;
   --color-muted: rgba(243, 234, 214, 0.74);
   --color-line: rgba(201, 164, 92, 0.22);
@@ -325,6 +330,74 @@ p {
   border-color: var(--color-fill-hover);
 }
 
+/* The Give buttons: a bright sunset gradient with a warm glow, a heart, a soft pulse around the
+   button and a light sweep across it every few seconds, so visitors notice it straight away. */
+.btn--give {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 0.55em;
+  border: 0;
+  background: linear-gradient(135deg, #ffc46b 0%, #ff9a3d 50%, #f2762a 100%);
+  color: #2b1608;
+  font-weight: 600;
+  box-shadow:
+    0 0 0 0 rgba(255, 154, 61, 0.55),
+    0 10px 26px -8px rgba(242, 118, 42, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  animation: give-pulse 2.6s ease-out infinite;
+}
+
+.btn--give::before {
+  content: "";
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.5 5c2 0 3.6 1.1 4.5 2.6h2C13.9 6.1 15.5 5 17.5 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.5 5c2 0 3.6 1.1 4.5 2.6h2C13.9 6.1 15.5 5 17.5 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.btn--give::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.6) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: give-sweep 4.5s ease-in-out infinite;
+}
+
+.btn--give:hover,
+.btn--give:focus-visible {
+  border: 0;
+  background: linear-gradient(135deg, #ffd27f 0%, #ffab52 50%, #f7843a 100%);
+  color: #2b1608;
+  transform: translateY(-2px) scale(1.03);
+  box-shadow:
+    0 0 0 4px rgba(255, 196, 107, 0.3),
+    0 14px 30px -8px rgba(242, 118, 42, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  animation: none;
+}
+
+@keyframes give-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 154, 61, 0.55), 0 10px 26px -8px rgba(242, 118, 42, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+  70%, 100% { box-shadow: 0 0 0 12px rgba(255, 154, 61, 0), 0 10px 26px -8px rgba(242, 118, 42, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+}
+
+@keyframes give-sweep {
+  0%, 55% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn--give,
+  .btn--give::after {
+    animation: none;
+  }
+}
+
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -383,7 +456,7 @@ p {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #2a1f25; /* the illustrated scenes are painted for a dark backdrop */
+  background: #33241b; /* the illustrated scenes are painted for a dark backdrop */
 }
 
 .scene__svg {
@@ -571,7 +644,7 @@ main.stack-sections > section[id]::after {
   position: absolute;
   inset: 0;
   z-index: 40;
-  background: #120d10;
+  background: #140e0a;
   opacity: calc(var(--stack-cover, 0) * 0.55);
   pointer-events: none;
 }
